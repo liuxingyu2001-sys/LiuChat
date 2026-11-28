@@ -66,6 +66,8 @@ public final class AiSessionStore {
     /** 单条回答落盘/入上下文的长度上限，防止一条超长回答吃掉整个字符预算 */
     private static final int MAX_STORED_ANSWER = 4000;
     private static final int MAX_ASSISTANT_KEY = 48;
+    /** 单会话一次读取的轮次上限（保留最新）；配置上限最多 100 轮，超出只可能是手工或旧版文件 */
+    private static final int MAX_LOADED_TURNS = 512;
     /** 会话数量护栏：按玩家记忆模式下会话数按玩家数增长，比共享模式放得更宽 */
     private static final int MAX_SESSIONS = 256;
     private static final long MAX_FILE_BYTES = 4L * 1024 * 1024;
@@ -84,39 +86,88 @@ public final class AiSessionStore {
     /** 是否写入 ai-sessions.json；false = 只留内存，重启即失 */
     public void setPersist(boolean persist) { this.persist = persist; }
 
-    /** 读取上次保存的会话；文件损坏时丢弃并告警，不影响启用。 */
+    /** 读取上次保存的会话；单个损坏条目只跳过该条，整体无法解析时丢弃并告警，不影响启用。 */
     public synchronized void load() {
         sessions.clear();
         dirty = false;
         if (!persist || file == null || !Files.exists(file)) return;
+        String content;
         try {
             if (Files.size(file) > MAX_FILE_BYTES) {
                 log.warning("AI 会话文件过大，已忽略: " + file);
                 return;
             }
-            JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
-            JsonObject data = root.getAsJsonObject("sessions");
-            if (data == null) return;
-            long now = System.currentTimeMillis();
-            for (String assistant : data.keySet()) {
-                JsonObject value = data.getAsJsonObject(assistant);
-                if (value == null) continue;
-                Session session = new Session();
-                session.lastActivity = value.has("activity") ? value.get("activity").getAsLong() : now;
-                if (session.lastActivity <= 0) session.lastActivity = now;
-                JsonArray turns = value.getAsJsonArray("turns");
-                if (turns != null) for (JsonElement element : turns) {
-                    JsonObject turn = element.getAsJsonObject();
-                    String question = text(turn, "q");
-                    String answer = text(turn, "a");
-                    if (question == null || answer == null) continue;
-                    session.turns.addLast(new Turn(key(assistant), question, answer));
-                }
-                if (!session.turns.isEmpty()) sessions.put(key(assistant), session);
-            }
+            content = Files.readString(file, StandardCharsets.UTF_8);
         } catch (Exception ex) {
-            sessions.clear();
             log.log(Level.WARNING, "AI 会话读取失败，已忽略该文件: " + ex);
+            return;
+        }
+        if (content.isBlank()) return;
+        JsonObject data;
+        try {
+            data = JsonParser.parseString(content).getAsJsonObject().getAsJsonObject("sessions");
+        } catch (Exception ex) {
+            log.log(Level.WARNING, "AI 会话文件无法解析，已忽略: " + ex);
+            return;
+        }
+        if (data == null) return;
+        long now = System.currentTimeMillis();
+        int broken = 0;
+        int droppedTurns = 0;
+        for (String assistant : data.keySet()) {
+            JsonElement raw = data.get(assistant);
+            if (raw == null || !raw.isJsonObject()) {
+                broken++;
+                continue;
+            }
+            JsonObject value = raw.getAsJsonObject();
+            try {
+                ArrayDeque<Turn> loaded = new ArrayDeque<>();
+                JsonElement rawTurns = value.get("turns");
+                if (rawTurns == null) {
+                    broken++;
+                } else if (!rawTurns.isJsonArray()) {
+                    broken++;
+                } else {
+                    for (JsonElement element : rawTurns.getAsJsonArray()) {
+                        if (element == null || !element.isJsonObject()) {
+                            broken++;
+                            continue;
+                        }
+                        JsonObject turn = element.getAsJsonObject();
+                        String question = text(turn, "q");
+                        String answer = text(turn, "a");
+                        if (question == null || answer == null) {
+                            broken++;
+                            continue;
+                        }
+                        loaded.addLast(new Turn(key(assistant), question, truncate(answer, MAX_STORED_ANSWER)));
+                        if (loaded.size() > MAX_LOADED_TURNS) {
+                            loaded.removeFirst();
+                            droppedTurns++;
+                        }
+                    }
+                }
+                if (loaded.isEmpty()) continue;
+                Session session = new Session();
+                session.lastActivity = activity(value, now);
+                session.turns.addAll(loaded);
+                sessions.put(key(assistant), session);
+            } catch (RuntimeException ex) {
+                broken++;
+            }
+        }
+        int before = sessions.size();
+        evict();
+        if (before > sessions.size())
+            log.warning("AI 会话数量超过上限，已丢弃最久未活动的 " + (before - sessions.size()) + " 个会话");
+        if (broken > 0) {
+            log.warning("AI 会话文件有 " + broken + " 个损坏条目，已跳过；下次落盘会清掉");
+            dirty = true;
+        }
+        if (droppedTurns > 0) {
+            log.warning("AI 会话单个会话超过 " + MAX_LOADED_TURNS + " 轮，已丢弃最旧 " + droppedTurns + " 轮");
+            dirty = true;
         }
     }
 
@@ -189,7 +240,7 @@ public final class AiSessionStore {
         if (turn == null || answer == null) return;
         Session session = sessions.get(turn.assistant);
         if (session == null || !session.turns.contains(turn)) return;
-        turn.answer = answer.length() > MAX_STORED_ANSWER ? answer.substring(0, MAX_STORED_ANSWER) : answer;
+        turn.answer = truncate(answer, MAX_STORED_ANSWER);
         session.lastActivity = System.currentTimeMillis();
         trim(session, limits);
         dirty = true;
@@ -265,18 +316,28 @@ public final class AiSessionStore {
         if (!persist || file == null || !dirty) return;
         try {
             String json = serialized();
-            int dropped = 0;
+            int droppedSessions = 0;
             // load() 会忽略超过 MAX_FILE_BYTES 的会话文件：写盘前先丢最久没活动的会话，
             // 保证写出的文件下次一定能读回，而不是重启后整份历史凭空消失。
-            while (json.getBytes(StandardCharsets.UTF_8).length > MAX_FILE_BYTES && sessions.size() > 1) {
+            while (byteLength(json) > MAX_FILE_BYTES && sessions.size() > 1) {
                 int target = Math.max(1, sessions.size() / 8);
                 for (int i = 0; i < target && sessions.size() > 1; i++) {
-                    if (dropOldestSession()) dropped++;
+                    if (dropOldestSession()) droppedSessions++;
                 }
                 json = serialized();
             }
-            if (dropped > 0)
-                log.warning("AI 会话文件超过体积上限，已丢弃 " + dropped + " 个最久未活动的会话");
+            // 只剩一个会话时丢会话压不下来：继续丢其中最旧的问答，否则写出的超大文件会被 load() 整份忽略
+            int droppedTurns = 0;
+            while (byteLength(json) > MAX_FILE_BYTES) {
+                int removed = dropOldestTurns(Math.max(1, answeredTurnCount() / 8));
+                if (removed == 0) break;
+                droppedTurns += removed;
+                json = serialized();
+            }
+            if (droppedSessions > 0)
+                log.warning("AI 会话文件超过体积上限，已丢弃 " + droppedSessions + " 个最久未活动的会话");
+            if (droppedTurns > 0)
+                log.warning("AI 会话文件超过体积上限，已额外丢弃 " + droppedTurns + " 条最旧问答");
             Path parent = file.getParent();
             if (parent != null) Files.createDirectories(parent);
             Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
@@ -290,6 +351,10 @@ public final class AiSessionStore {
         } catch (Exception ex) {
             log.log(Level.WARNING, "AI 会话保存失败: " + ex);
         }
+    }
+
+    private static int byteLength(String json) {
+        return json.getBytes(StandardCharsets.UTF_8).length;
     }
 
     /** 把当前会话序列化成 ai-sessions.json 的内容（未完成的轮次不落盘）。 */
@@ -346,6 +411,64 @@ public final class AiSessionStore {
     private static boolean hasPending(Session session) {
         for (Turn turn : session.turns) if (turn.answer == null) return true;
         return false;
+    }
+
+    /** 所有会话里已完成问答的总条数。 */
+    private int answeredTurnCount() {
+        int total = 0;
+        for (Session session : sessions.values()) total += answeredTurns(session);
+        return total;
+    }
+
+    private static int answeredTurns(Session session) {
+        int total = 0;
+        for (Turn turn : session.turns) if (turn.answer != null) total++;
+        return total;
+    }
+
+    /** 从最久未活动、且还有已完成问答的会话里丢最旧的一条；返回实际删除条数。 */
+    private int dropOldestTurns(int max) {
+        int removed = 0;
+        while (removed < max) {
+            Session victim = null;
+            for (Session session : sessions.values()) {
+                if (answeredTurns(session) == 0) continue;
+                if (victim == null || session.lastActivity < victim.lastActivity) victim = session;
+            }
+            if (victim == null) break;
+            java.util.Iterator<Turn> turns = victim.turns.iterator();
+            while (turns.hasNext()) {
+                if (turns.next().answer != null) {
+                    turns.remove();
+                    removed++;
+                    dirty = true;
+                    break;
+                }
+            }
+        }
+        return removed;
+    }
+
+    private static long activity(JsonObject value, long now) {
+        JsonElement element = value.get("activity");
+        if (element != null && element.isJsonPrimitive()) {
+            try {
+                long parsed = element.getAsLong();
+                if (parsed > 0) return parsed;
+            } catch (RuntimeException ignored) {
+                // 不是数字：按“刚刚活动”处理，别让整份会话因为一个字段被丢弃
+            }
+        }
+        return now;
+    }
+
+    /** 按字符数截断；截断点落在代理对中间时少截一个字符，避免写出孤立的半个 emoji。 */
+    private static String truncate(String value, int max) {
+        if (max <= 0) return "";
+        if (value.length() <= max) return value;
+        int cut = max;
+        if (Character.isHighSurrogate(value.charAt(cut - 1))) cut--;
+        return value.substring(0, cut);
     }
 
     private static String text(JsonObject turn, String field) {

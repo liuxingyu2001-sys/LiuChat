@@ -1,5 +1,8 @@
 package com.liu.liuchat.service;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -195,5 +198,124 @@ class AiSessionStoreTest {
         AiSessionStore store = store();
         store.load();
         assertEquals(List.of(), store.context("bot", limits(20, 0, 0)));
+    }
+
+    @Test void blankFileIsTreatedAsEmpty() throws Exception {
+        Files.writeString(dir.resolve("ai-sessions.json"), " \n\t");
+        AiSessionStore store = store();
+        store.load();
+        assertEquals(List.of(), store.context("bot", limits(20, 0, 0)));
+    }
+
+    @Test void badEntriesAreSkippedWithoutLosingGoodSessions() throws Exception {
+        JsonObject root = new JsonObject();
+        JsonObject sessions = new JsonObject();
+
+        JsonObject good = new JsonObject();
+        good.addProperty("activity", 1_000L);
+        JsonArray goodTurns = new JsonArray();
+        JsonObject goodTurn = new JsonObject();
+        goodTurn.addProperty("q", "正常问题");
+        goodTurn.addProperty("a", "正常回答");
+        goodTurns.add(goodTurn);
+        good.add("turns", goodTurns);
+        sessions.add("good", good);
+
+        sessions.add("bad-number", new JsonPrimitive(42));
+
+        JsonObject badTurns = new JsonObject();
+        JsonArray mixed = new JsonArray();
+        mixed.add("不是对象");
+        JsonObject missingAnswer = new JsonObject();
+        missingAnswer.addProperty("q", "缺回答");
+        mixed.add(missingAnswer);
+        badTurns.add("turns", mixed);
+        sessions.add("bad-turns", badTurns);
+
+        JsonObject weirdActivity = new JsonObject();
+        weirdActivity.addProperty("activity", "not-a-clock");
+        JsonArray weirdTurns = new JsonArray();
+        JsonObject weirdTurn = new JsonObject();
+        weirdTurn.addProperty("q", "问2");
+        weirdTurn.addProperty("a", "答2");
+        weirdTurns.add(weirdTurn);
+        weirdActivity.add("turns", weirdTurns);
+        sessions.add("weird-activity", weirdActivity);
+
+        root.addProperty("version", 1);
+        root.add("sessions", sessions);
+        Files.writeString(dir.resolve("ai-sessions.json"), root.toString());
+
+        AiSessionStore store = store();
+        store.load();
+        assertEquals(List.of("正常问题"), questions(store.context("good", limits(20, 0, 0))),
+                "单个坏条目不能连累其他会话");
+        assertEquals(List.of(), questions(store.context("bad-number", limits(20, 0, 0))));
+        assertEquals(List.of(), questions(store.context("bad-turns", limits(20, 0, 0))));
+        assertEquals(List.of("问2"), questions(store.context("weird-activity", limits(20, 0, 0))),
+                "activity 不合法时按「刚刚活动」处理，轮次照常恢复");
+
+        // 读取时跳过的坏条目，下次落盘应被清掉，避免每次启动都告警
+        store.close();
+        String saved = Files.readString(dir.resolve("ai-sessions.json"));
+        assertFalse(saved.contains("bad-number"));
+        assertFalse(saved.contains("bad-turns"));
+    }
+
+    @Test void loadCapsSessionCountToGuardLimit() throws Exception {
+        int total = 300;
+        StringBuilder json = new StringBuilder("{\"version\":1,\"sessions\":{");
+        for (int i = 0; i < total; i++) {
+            if (i > 0) json.append(',');
+            json.append('"').append("s-").append(i).append("\":{\"activity\":").append(i + 1)
+                    .append(",\"turns\":[{\"q\":\"q").append(i).append("\",\"a\":\"a\"}]}");
+        }
+        json.append("}}");
+        Files.writeString(dir.resolve("ai-sessions.json"), json.toString());
+
+        AiSessionStore store = store();
+        store.load();
+        AiSessionStore.Limits limits = limits(20, 0, 0);
+        assertEquals(List.of(), questions(store.context("s-0", limits)), "最旧的会话应被丢弃");
+        assertEquals(List.of(), questions(store.context("s-43", limits)));
+        assertEquals(List.of("q44"), questions(store.context("s-44", limits)));
+        assertEquals(List.of("q299"), questions(store.context("s-299", limits)));
+    }
+
+    @Test void savePrunesTurnsSoFileStaysReadable() throws Exception {
+        AiSessionStore store = store();
+        AiSessionStore.Limits huge = limits(100_000, 0, 0);
+        String answer = "答".repeat(4000);
+        // 单个会话就超过 4 MB：只丢会话压不下来，必须继续丢最旧的问答
+        for (int i = 0; i < 450; i++) store.finish(store.open("solo", huge, "q" + i), answer, huge);
+        store.close();
+
+        assertTrue(Files.size(dir.resolve("ai-sessions.json")) <= 4L * 1024 * 1024,
+                "写出的文件不能超过 load() 的读取上限，否则重启会整份丢弃");
+        AiSessionStore reloaded = store();
+        reloaded.load();
+        assertFalse(reloaded.context("solo", huge).isEmpty(), "裁剪后最近问答仍要能读回");
+    }
+
+    @Test void oversizedStoredAnswerIsCappedOnLoad() throws Exception {
+        Files.writeString(dir.resolve("ai-sessions.json"),
+                "{\"version\":1,\"sessions\":{\"bot\":{\"activity\":1,\"turns\":[{\"q\":\"q\",\"a\":\""
+                        + "x".repeat(5000) + "\"}]}}}");
+        AiSessionStore store = store();
+        store.load();
+        assertEquals(4000, store.context("bot", limits(20, 0, 0)).get(1).content().length(),
+                "旧版/手工文件里的超长回答也要按落盘上限截断");
+    }
+
+    @Test void answerTruncationKeepsSurrogatePairsIntact() {
+        AiSessionStore store = store();
+        AiSessionStore.Limits limits = limits(20, 0, 0);
+        String answer = "a".repeat(3999) + "😀" + "tail";
+        store.finish(store.open("bot", limits, "q"), answer, limits);
+
+        String stored = store.context("bot", limits).get(1).content();
+        assertEquals(3999, stored.length());
+        assertFalse(Character.isHighSurrogate(stored.charAt(stored.length() - 1)),
+                "截断不能落在 emoji 代理对中间，否则会写出半个字符");
     }
 }
