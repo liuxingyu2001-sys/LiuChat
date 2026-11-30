@@ -449,8 +449,7 @@ public final class FriendService implements FriendApi, Listener, AutoCloseable {
                 teleportCooldowns.put(player.getUniqueId(), now + cooldown);
             }
             if (status == FriendResult.TELEPORT_CROSS_SERVER) {
-                return HuskHomesHook.teleportToPlayer(plugin, player, friendName)
-                        .thenApply(ok -> ok ? FriendResult.TELEPORT_CROSS_SERVER : FriendResult.TELEPORT_FAILED);
+                return teleportToOtherServer(player, friendName);
             }
             Player target = Bukkit.getPlayer(friendId);
             if (target == null || !target.isOnline()) {
@@ -461,6 +460,42 @@ public final class FriendService implements FriendApi, Listener, AutoCloseable {
             log("好友传送失败", error);
             return FriendResult.TELEPORT_FAILED;
         });
+    }
+
+    /**
+     * 跨服传送：把玩家交给 HuskHomes，由它经代理送到好友所在子服。
+     *
+     * <p>“正在跨服传送”的提示必须和发起传送在同一个任务里先发出去：HuskHomes 一旦接手，
+     * 玩家随时会被切到别的子服，事后再提示（哪怕只晚一个 tick）只会写向已经断开的连接，
+     * 表现就是“人到了，但聊天栏一条提示都没有”。失败时仍返回
+     * {@link FriendResult#TELEPORT_FAILED}，由调用方给出失败提示。</p>
+     *
+     * <p>返回值 {@link FriendResult#TELEPORT_CROSS_SERVER} 表示“已发起，且本类已经提示过玩家”，
+     * 调用方不要再重复发送 {@code friend.teleport-queued}。</p>
+     *
+     * <p>跨服落地不会再经过 {@link #teleportLocally}，所以目标好友那边的
+     * “传送到你身边”提示也在这里补发（走跨服私密投递，对方在别的子服同样收得到）。</p>
+     */
+    private CompletableFuture<FriendResult> teleportToOtherServer(Player player, String friendName) {
+        CompletableFuture<FriendResult> result = new CompletableFuture<>();
+        Schedulers.runFor(plugin, player, () -> {
+            if (!player.isOnline()) {
+                result.complete(FriendResult.TELEPORT_OFFLINE);
+                return;
+            }
+            String senderName = player.getName();
+            notifier.localKey(player, "friend.teleport-queued", "${player}", friendName);
+            HuskHomesHook.teleportToPlayer(plugin, player, friendName).thenAccept(accepted -> {
+                if (Boolean.TRUE.equals(accepted)) {
+                    notifier.send(friendName, "friend.teleport-target-notify", "${player}", senderName);
+                }
+                result.complete(Boolean.TRUE.equals(accepted)
+                        ? FriendResult.TELEPORT_CROSS_SERVER
+                        : FriendResult.TELEPORT_FAILED);
+            });
+        });
+        // 调度未执行（实体已卸载）时兜底，避免界面/命令一直等不到结果。
+        return result.completeOnTimeout(FriendResult.TELEPORT_FAILED, 10, TimeUnit.SECONDS);
     }
 
     /**

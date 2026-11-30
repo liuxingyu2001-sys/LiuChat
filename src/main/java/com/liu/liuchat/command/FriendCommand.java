@@ -66,9 +66,11 @@ public final class FriendCommand implements ChatCommand {
             }
             Friend friend = found.get();
             friends.teleport(player.getUniqueId(), friend.uuid(), friend.name()).thenAccept(result -> {
+                // 跨服传送的“正在传送”提示由 FriendService 在发起前发出（那时玩家可能马上离服），
+                // 这里只负责同服成功与各种失败结果的提示。
+                if (result == FriendResult.TELEPORT_CROSS_SERVER) return;
                 String key = switch (result) {
                     case OK -> "friend.teleport-ok";
-                    case TELEPORT_CROSS_SERVER -> "friend.teleport-queued";
                     default -> FriendResultMessages.key(result, "friend.teleport-ok");
                 };
                 messages.send(player, key, "${player}", friend.name());

@@ -540,10 +540,8 @@ public final class SocialMenuService implements Listener, SocialMenu {
                 return;
             }
             if (result == FriendResult.TELEPORT_CROSS_SERVER) {
-                main(player, () -> {
-                    player.closeInventory();
-                    messages.send(player, "friend.teleport-queued", "${player}", friend.name());
-                });
+                // 提示已由 FriendService 在发起传送前发出（传送开始后玩家马上就离服了），这里只收界面。
+                main(player, player::closeInventory);
                 return;
             }
             afterFriend(player, result, "friend.teleport-ok", friend.name(), () -> openFriendList(player, 1));

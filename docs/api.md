@@ -53,7 +53,7 @@ if (friends != null && friends.isEnabled()) {
 }
 ```
 
-`FriendApi` 提供好友列表、请求查询、发送/接受/拒绝/撤回/删除、关系查询、在线状态与好友传送（同服直接落地；安装并开启 HuskHomes 跨服时由 HuskHomes 完成跨服传送）。
+`FriendApi` 提供好友列表、请求查询、发送/接受/拒绝/撤回/删除、关系查询、在线状态与好友传送（同服直接落地；安装并开启 HuskHomes 跨服时由 HuskHomes 完成跨服传送，此时返回 `TELEPORT_CROSS_SERVER`，LiuChat 已在发起前提示过玩家，调用方无需重复提示）。
 `Friend` 包含 `uuid()`、`name()`、`since()`（成为好友时间）、`online()`（含跨服在线状态）与 `lastSeen()`（最近登录/退出时间，epoch 毫秒，0 = 无记录）。
 方法返回 `CompletableFuture`，数据库与通知在专用线程执行；事件统一回主线程触发。
 详见 [好友系统](friends.md)。

@@ -86,6 +86,17 @@ public final class SocialNotifier {
         });
     }
 
+    /**
+     * 在当前线程上立刻给玩家发一条语言键消息（带前缀）。
+     *
+     * <p>调用方必须已经在玩家所在线程。用于“先把提示发出去、再做可能让玩家立刻离服的操作”
+     * 的场景：{@link #send} 会排到下一 tick，跨服传送时那时玩家可能已经断开了。</p>
+     */
+    public void localKey(Player player, String key, String... placeholders) {
+        if (player == null || key == null) return;
+        player.sendMessage(messages.prefix() + messages.get(key, placeholders));
+    }
+
     /** 给本服在线玩家发一条已带颜色/前缀的消息（命令反馈用）。 */
     public void local(Player player, String line) {
         if (player == null || line == null) return;

@@ -30,6 +30,9 @@ public enum FriendResult {
     TELEPORT_COOLDOWN,
     /** 传送被服务端拒绝或取消。 */
     TELEPORT_FAILED,
-    /** 已通过 HuskHomes 发起跨服传送（异步，玩家随后会到达好友所在子服）。 */
+    /**
+     * 已通过 HuskHomes 发起跨服传送（异步，玩家随后会到达好友所在子服）。
+     * LiuChat 已在发起传送前把“正在跨服传送”提示发给玩家，调用方不需要再提示一次。
+     */
     TELEPORT_CROSS_SERVER
 }
