@@ -99,6 +99,9 @@ public final class LiuChat extends JavaPlugin {
     private com.liu.liuchat.hook.qq.QqBotHook qqBot;
     /** ArcMenu 聊天菜单（软依赖）；未安装或 API 过旧时为 null */
     private ChatWorkspace chatWorkspace;
+    /** 沉浸聊天的内存流水与房间状态（重启清空） */
+    private com.liu.liuchat.service.ChatHistory chatHistory;
+    private com.liu.liuchat.service.ChatRooms chatRooms;
 
     public java.nio.file.Path getSkillsRoot() {
         return skillsRoot == null ? getConfigRoot().toPath().resolve("skills") : skillsRoot;
@@ -170,7 +173,11 @@ public final class LiuChat extends JavaPlugin {
         items = new ItemShowcase(this);
         ChatPresentation presentation = new ChatPresentation(this, configManager, items);
         items.setSpaceSettings(presentation);
+        // 沉浸聊天的内存流水：公共频道 + 私聊，菜单按 %liuchat_room_N% 读取
+        chatHistory = new com.liu.liuchat.service.ChatHistory();
+        chatRooms = new com.liu.liuchat.service.ChatRooms(chatHistory);
         chatService = new ChatService(this, configManager, presentation, items);
+        chatService.setChatHistory(chatHistory);
         channels = new com.liu.liuchat.service.ChannelService(this);
         chatService.setChannels(channels);
         getServer().getServicesManager().register(com.liu.liuchat.api.ChannelApi.class, channels, this,
@@ -194,6 +201,7 @@ public final class LiuChat extends JavaPlugin {
         PlayerProfileService profiles = new PlayerProfileService(database);
         chatService.setPlayerProfileService(profiles);
         tellService.setPresentation(presentation, profiles, items);
+        tellService.setChatHistory(chatHistory);
         chatService.setIgnoreService(ignores);
         tellService.setIgnoreService(ignores);
         tellService.setConfig(configManager);
@@ -283,6 +291,9 @@ public final class LiuChat extends JavaPlugin {
         router.register(dialog);
         MenuCommand menuCommand = new MenuCommand(this, messageManager);
         router.register(menuCommand);
+        com.liu.liuchat.command.ChatRoomCommand chatRoom =
+                new com.liu.liuchat.command.ChatRoomCommand(this, messageManager);
+        router.register(chatRoom);
         TellCommand tell = new TellCommand(this, messageManager, tellService, configManager, crossServer);
         router.register(tell);
         ChatCommand reply = new ReplyCommand(messageManager, tellService, tell);
@@ -343,8 +354,10 @@ public final class LiuChat extends JavaPlugin {
         if (arcMenuReason == null) {
             try {
                 chatWorkspace = ArcMenuBridge.register(this, new LiuChatWorkspaceDeps(
-                        muteService, profiles, ignores, tellService, database, chatListener, messageManager));
+                        muteService, profiles, ignores, tellService, database, chatListener, messageManager,
+                        chatRooms));
                 menuCommand.setWorkspace(chatWorkspace);
+                chatRoom.setWorkspace(chatWorkspace);
             } catch (Throwable t) {
                 chatWorkspace = null;
                 getLogger().log(java.util.logging.Level.WARNING, "ArcMenu 聊天菜单注册失败", t);
@@ -362,7 +375,7 @@ public final class LiuChat extends JavaPlugin {
 
         // 7. PlaceholderAPI 挂钩（没装则自动跳过）
         PapiHook.init(this, configManager, muteService, profiles, ignores, tellService,
-                database, chatListener);
+                database, chatListener, chatRooms);
         // 8. DialogMenu 软依赖：内置菜单只在缺失时写入，未安装则静默跳过
         DialogMenuBridge.install(this);
         reminders = new com.liu.liuchat.service.ReminderService(this, configManager);

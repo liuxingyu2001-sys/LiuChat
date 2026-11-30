@@ -59,9 +59,10 @@ private:
         text: '&7[私聊] &f你 &7-> '
       player:
         text: '&e${target}&8: '
-        clickSuggest: '/tell ${target} '
+        click: '/liuc chat ${target}'
       msg:
         text: '&f${message}'
+        click: '/liuc chat ${target}'
   from:
     format:
       label:
@@ -69,10 +70,11 @@ private:
       player:
         text: '&e${head} ${nick} &7-> &f你&8: '
         hover:
-          - '&7点击回复 ${player}'
-        clickSuggest: '/tell ${player} '
+          - '&7点击在菜单里回复 ${player}'
+        click: '/liuc chat ${player}'
       msg:
         text: '&f${message}'
+        click: '/liuc chat ${player}'
 
 chat:
   default:
@@ -88,8 +90,8 @@ chat:
       msg:
         text: '&f${message}'
         hover:
-          - '&7点击回复 ${player}'
-        clickSuggest: '/tell ${player} '
+          - '&7点击在 ArcMenu 里和 ${player} 聊天'
+        click: '/liuc chat ${player}'
 # image.type: background | nameplate，image.id: CustomNameplates 图片 ID（需安装插件和资源包）。
 # 仅支持不含 ${message}、${head} 的独立节点；插件/ID 不可用时原样显示节点文本。
 # 示例：在 player 节点下使用 text: '&e${nick}'，并添加：

@@ -10,6 +10,7 @@ import com.fentai.arcmenu.api.ArcMenuRegionContext;
 import com.fentai.arcmenu.api.ArcMenuRegionHandler;
 import com.fentai.arcmenu.api.ArcMenuRegionResult;
 import com.fentai.arcmenu.api.ArcMenuRegistration;
+import com.fentai.arcmenu.api.ArcMenuStateScope;
 import com.fentai.arcmenu.api.ArcMenuTextInput;
 import com.fentai.arcmenu.api.ArcMenuTextInputEndReason;
 import com.fentai.arcmenu.api.ArcMenuTextInputListener;
@@ -34,6 +35,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -60,6 +62,8 @@ final class ArcMenuChatMenu implements ChatWorkspace {
     static final String IGNORED_ID = NAMESPACE + ":chat-ignored";
     static final String RECENT_ID = NAMESPACE + ":chat-recent";
     static final String INFO_ID = NAMESPACE + ":chat-info";
+    /** 沉浸聊天房间页：点聊天消息后直接进来，在菜单里读历史 + 输入发送。 */
+    static final String ROOM_ID = NAMESPACE + ":chat-room";
 
     /** 单页最多显示/处理的屏蔽条目数，必须与内置 YAML 的 ignore-1..N 对齐。 */
     static final int IGNORE_ROWS = 8;
@@ -75,6 +79,10 @@ final class ArcMenuChatMenu implements ChatWorkspace {
     private final List<ArcMenuRegistration> handlers = new ArrayList<>();
     /** 菜单 id → 内置 YAML；ArcMenu 重载后如果注册丢了，用它补回来。 */
     private final Map<String, String> sources = new LinkedHashMap<>();
+    /** 打开着房间页的玩家 → 房间键；用于新消息到达时刷新。 */
+    private final Map<java.util.UUID, String> openRooms = new ConcurrentHashMap<>();
+    private final Map<java.util.UUID, Long> openVersions = new ConcurrentHashMap<>();
+    private com.liu.liuchat.util.Schedulers.Handle roomTicker;
 
     ArcMenuChatMenu(JavaPlugin owner, ChatWorkspace.Deps deps) {
         this.plugin = owner;
@@ -90,6 +98,7 @@ final class ArcMenuChatMenu implements ChatWorkspace {
         registerMenus(readDocuments());
         registerHandlers();
         watchCatalog();
+        startRoomTicker();
     }
 
     // ---------------- 注册 ----------------
@@ -175,7 +184,8 @@ final class ArcMenuChatMenu implements ChatWorkspace {
                 handle(menuId, "ignore-" + i);
             }
             for (String region : new String[]{"tab-status", "tab-ignored", "tab-recent", "tab-info",
-                    "act-reply", "act-ignore", "act-channel", "act-ai"}) {
+                    "act-reply", "act-ignore", "act-channel", "act-ai",
+                    "room-send", "room-back", "room-world"}) {
                 handle(menuId, region);
             }
         }
@@ -271,8 +281,103 @@ final class ArcMenuChatMenu implements ChatWorkspace {
             case "ignore", "ignored", "mute", "屏蔽" -> IGNORED_ID;
             case "recent", "reply", "最近" -> RECENT_ID;
             case "info", "help", "说明" -> INFO_ID;
+            case "room", "chat", "聊天" -> ROOM_ID;
             default -> STATUS_ID;
         };
+    }
+
+    // ---------------- 沉浸聊天房间 ----------------
+
+    @Override
+    public boolean openRoom(Player player, String peer) {
+        com.liu.liuchat.service.ChatRooms rooms = deps.rooms();
+        if (rooms == null) return false;
+        String name = peer == null ? "" : peer.strip();
+        boolean world = name.isEmpty() || name.equals("*") || name.equalsIgnoreCase("world")
+                || name.equalsIgnoreCase("public") || name.equals("世界");
+        String room = world ? com.liu.liuchat.service.ChatHistory.publicRoom()
+                : com.liu.liuchat.service.ChatHistory.tellRoom(player.getName(), name);
+        String label = world ? com.liu.liuchat.service.ChatRooms.publicLabel()
+                : com.liu.liuchat.service.ChatRooms.tellLabel(name);
+        rooms.enter(player.getUniqueId(), room, label, world ? null : name);
+        openRooms.put(player.getUniqueId(), room);
+        openVersions.put(player.getUniqueId(), rooms.history().version(room));
+        return openMenu(player, ROOM_ID);
+    }
+
+    private boolean openMenu(Player player, String menuId) {
+        try {
+            ArcMenuOpenRequest request = api.menus().open(plugin, player, menuId, List.of(),
+                    result -> { });
+            if (request != null && request.isAccepted()) return true;
+            api.close(player);
+            request = api.menus().open(plugin, player, menuId, List.of(), result -> { });
+            return request != null && request.isAccepted();
+        } catch (RuntimeException e) {
+            plugin.getLogger().warning("打开 ArcMenu 菜单 " + menuId + " 失败: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /** 房间页输入框提交：公共频道走玩家聊天，私聊走 /tell，都复用原有校验与审计。 */
+    private void sendRoom(Player player, String text) {
+        String message = text == null ? "" : text.strip();
+        if (message.isEmpty()) {
+            // 兼容：ArcMenu 也可能把输入值写在 meta 里（input-<区域id>）
+            message = metaInput(player, "input-room-edit");
+        }
+        if (message.isEmpty()) return;
+        com.liu.liuchat.service.ChatRooms rooms = deps.rooms();
+        String peer = rooms == null ? null : rooms.peer(player.getUniqueId());
+        if (message.startsWith("/")) {
+            // 以 / 开头按命令处理，避免把命令当成聊天内容发出去
+            final String commandLine = message.substring(1);
+            Schedulers.runFor(plugin, player, () -> player.performCommand(commandLine));
+            return;
+        }
+        if (peer == null || peer.isBlank()) deps.say(player, message);
+        else deps.tell(player, peer, message);
+    }
+
+    private String metaInput(Player player, String key) {
+        try {
+            String value = api.state().get(player, ArcMenuStateScope.META, key);
+            return value == null ? "" : value.strip();
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
+    /** 新消息到达时刷新打开着房间页的玩家（每秒检查一次版本号）。 */
+    private void startRoomTicker() {
+        if (roomTicker != null) return;
+        roomTicker = Schedulers.runTimer(plugin, () -> {
+            com.liu.liuchat.service.ChatRooms rooms = deps.rooms();
+            if (rooms == null || openRooms.isEmpty()) return;
+            for (Map.Entry<java.util.UUID, String> entry : openRooms.entrySet()) {
+                Player player = plugin.getServer().getPlayer(entry.getKey());
+                if (player == null || !player.isOnline()) {
+                    openRooms.remove(entry.getKey());
+                    openVersions.remove(entry.getKey());
+                    continue;
+                }
+                long version = rooms.history().version(entry.getValue());
+                Long seen = openVersions.get(entry.getKey());
+                if (seen != null && seen == version) continue;
+                openVersions.put(entry.getKey(), version);
+                // Folia：ArcMenu 的实体操作必须在玩家所在区域线程执行
+                Schedulers.runFor(plugin, player, () -> {
+                    try {
+                        if (api.refresh(player)) return;
+                    } catch (RuntimeException e) {
+                        plugin.getLogger().fine("刷新聊天房间失败: " + e.getMessage());
+                    }
+                    // 已经离开房间页或刷新失败：不再跟踪
+                    openRooms.remove(entry.getKey());
+                    openVersions.remove(entry.getKey());
+                });
+            }
+        }, 20L, 20L);
     }
 
     // ---------------- 点击 ----------------
@@ -295,14 +400,26 @@ final class ArcMenuChatMenu implements ChatWorkspace {
             return ArcMenuRegionResult.SKIP_YAML;
         }
         switch (region) {
+            case "room-send" -> {
+                sendRoom(player, context.getInputValue());
+                return ArcMenuRegionResult.SKIP_YAML;
+            }
+            case "room-back" -> {
+                return open(player, List.of()) ? ArcMenuRegionResult.SKIP_YAML
+                        : ArcMenuRegionResult.CONTINUE_YAML;
+            }
+            case "room-world" -> {
+                openRoom(player, null);
+                return ArcMenuRegionResult.SKIP_YAML;
+            }
             case "act-reply" -> {
                 String target = deps.recentContact(player);
                 if (target == null || target.isBlank()) {
                     deps.notify(player, "menu.no-recent");
                     return ArcMenuRegionResult.SKIP_YAML;
                 }
-                prompt(player, "menu.input-reply", 256, "${target}", target,
-                        text -> command(player, "r " + text));
+                // 直接进沉浸聊天房间，不再弹输入框（还能绕过 50 字上限）
+                openRoom(player, target);
             }
             case "act-ignore" -> prompt(player, "menu.input-ignore", 16, null, null,
                     text -> command(player, "ignore " + text));
@@ -333,8 +450,9 @@ final class ArcMenuChatMenu implements ChatWorkspace {
             deps.notify(player, "menu.input-unavailable");
             return;
         }
+        // ArcMenu 的 4 参构造里 mask 是非空 String（Kotlin 校验），传 null 会直接抛异常
         ArcMenuTextInputOptions options = new ArcMenuTextInputOptions(
-                deps.rawMessage(titleKey, placeholderKey, placeholderValue), "", maxLength, null);
+                deps.rawMessage(titleKey, placeholderKey, placeholderValue), "", maxLength, "");
         api.textInput().request(plugin, player, options, new ArcMenuTextInputListener() {
             @Override
             public void onComplete(ArcMenuTextInputResult result) {
@@ -357,6 +475,16 @@ final class ArcMenuChatMenu implements ChatWorkspace {
 
     @Override
     public void close() {
+        if (roomTicker != null) {
+            try {
+                roomTicker.cancel();
+            } catch (RuntimeException ignored) {
+                // 调度器已随插件停用
+            }
+            roomTicker = null;
+        }
+        openRooms.clear();
+        openVersions.clear();
         for (ArcMenuRegistration handler : handlers) {
             try {
                 handler.unregister();

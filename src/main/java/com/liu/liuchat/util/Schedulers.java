@@ -133,6 +133,27 @@ public final class Schedulers {
     }
 
     /**
+     * 延迟若干 tick，在实体的所属区域线程上执行。
+     * 用于「先让客户端关掉聊天栏/界面，再开菜单」这类需要隔一拍的场景。
+     */
+    public static void runForLater(Plugin plugin, Entity entity, Runnable action, long delayTicks) {
+        if (entity == null) {
+            runLater(plugin, action, delayTicks);
+            return;
+        }
+        if (FOLIA) {
+            entity.getScheduler().runDelayed(plugin, task -> action.run(), null,
+                    Math.max(1L, delayTicks));
+            return;
+        }
+        if (Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTaskLater(plugin, action, Math.max(1L, delayTicks));
+        } else {
+            Bukkit.getScheduler().runTaskLater(plugin, action, Math.max(1L, delayTicks));
+        }
+    }
+
+    /**
      * 遍历在线玩家，把 action 投递到每个人自己的区域线程。
      * Paper 上就是逐玩家立即执行（调用方需在主线程）。
      */

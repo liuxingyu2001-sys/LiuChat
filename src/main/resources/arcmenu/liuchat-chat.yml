@@ -1,9 +1,3 @@
-# LiuChat 内置 ArcMenu 聊天菜单（4 页，以 --- 分隔，由 LiuChat 启动时逐份注册）
-# 菜单 id 用命名空间形式 liuchat:chat / -ignored / -recent / -info；
-# 文档内 id 只能用小写字母、数字、下划线、连字符（不能带冒号）。
-# 文本全部走 PAPI（%liuchat_*%），改皮肤后 /arcmenu reload 即可生效。
-# 服主可 /arcmenu edit menu liuchat:chat 预览，或复制本文件到
-# plugins/ArcMenu/menus/liuchat-chat.yml 改成服务端自定义版本（改完记得去掉 --- 分页）。
 schema-version: 1
 id: chat
 canvas:
@@ -15,385 +9,791 @@ canvas:
   rectangle-sizing: exact
 permission: ''
 frontend:
-  win-shadow:
+  win-bg:
+    type: image
+    source: /rs/bg-night.png
+    width: 352.0
+    height: 198.0
+    offset:
+      x: -10.0
+      y: -50.0
+      z: -7
+  win-film:
     type: rectangle
-    width: 280.0
-    height: 161.0
-    color: '#000000'
-    opacity: 120
-    offset: {x: 0.0, y: 0.0, z: -7}
-  win-panel:
+    width: 275.4
+    height: 156.4
+    color: '#0B1017'
+    offset:
+      x: 0.0
+      y: 0.0
+      z: -6.6
+    opacity: 88
+  footbar:
     type: rectangle
     width: 272.0
-    height: 153.0
-    color: '#0B1017'
-    offset: {x: 0.0, y: 0.0, z: -6}
-  win-edge:
-    type: frame
-    width: 271.0
-    height: 152.0
-    thickness: 0.6
-    color: '#22303F'
-    offset: {x: 0.0, y: 0.0, z: -5.95}
+    height: 14.45
+    color: '#0D1216'
+    offset:
+      x: 0.0
+      y: -69.275
+      z: -6.4
   titlebar:
     type: rectangle
     width: 272.0
-    height: 14.0
+    height: 17.0
     color: '#0D1216'
-    offset: {x: 0.0, y: 69.5, z: -5.9}
-  titlebar-line:
-    type: rectangle
-    width: 272.0
-    height: 0.5
-    color: '#2A3644'
-    offset: {x: 0.0, y: 62.4, z: -5.85}
+    offset:
+      x: 0.0
+      y: 68.0
+      z: -5.7
   title:
     type: text
-    font: minecraft:default
-    content: '&#E8EEF5&l聊天中心'
-    size: 5.0
+    font: rsmenu:misans
+    content: '&#22C55E久久生存&#E8EEF5聊天中心'
+    size: 4.59
     alignment: center
-    line-width: 240.0
-    offset: {x: 0.0, y: 69.5, z: 2}
+    line-width: 340.0
+    offset:
+      x: -103.132
+      y: 65.659
+      z: 2
   close-glyph:
     type: text
-    font: minecraft:default
-    content: '&#B9C6D4×'
-    size: 4.4
+    font: rsmenu:misans
+    content: '&#8FA0B3×'
+    size: 5.228
     alignment: center
-    line-width: 20.0
-    offset: {x: 127.0, y: 69.5, z: 2}
-  nav-panel:
+    line-width: 340.0
+    offset:
+      x: 126.65
+      y: 65.334
+      z: 2
+  mascot:
+    type: image
+    source: /rs/mascot-help.png
+    width: 91.8
+    height: 122.4
+    offset:
+      x: -94.047
+      y: -34.503
+      z: -5.0
+  tab0-face:
     type: rectangle
-    width: 60.0
-    height: 92.0
-    color: '#0E131A'
-    offset: {x: -102.0, y: 20.0, z: -5.9}
-  nav-edge:
+    width: 78.2
+    height: 15.3
+    color: '#16281F'
+    offset:
+      x: -90.1
+      y: -54.4
+      z: -4
+    opacity: 225
+  tab0-edge:
     type: frame
-    width: 60.0
-    height: 92.0
-    thickness: 0.5
-    color: '#22303F'
-    offset: {x: -102.0, y: 20.0, z: -5.85}
-  tab-status-bg:
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#22C55E'
+    offset:
+      x: -90.1
+      y: -54.4
+      z: -3.8
+  tab0-bar:
     type: rectangle
-    width: 56.0
-    height: 13.0
-    color: '#1B2A1D'
-    offset: {x: -102.0, y: 52.0, z: -5.8}
-  tab-status-txt:
+    width: 2.04
+    height: 10.2
+    color: '#22C55E'
+    offset:
+      x: -127.84
+      y: -54.4
+      z: -3.6
+  tab0-icon:
+    type: item
+    material: minecraft:player_head
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -54.4
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab0-name:
     type: text
-    font: minecraft:default
-    content: '&#7BD46A&l状态'
-    size: 3.8
+    font: rsmenu:misans
+    content: '&#22C55E状态'
+    size: 3.953
     alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 52.0, z: 2}
-  tab-ignored-txt:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3屏蔽'
-    size: 3.8
-    alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 36.0, z: 2}
-  tab-recent-txt:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3最近'
-    size: 3.8
-    alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 20.0, z: 2}
-  tab-info-txt:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3说明'
-    size: 3.8
-    alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 4.0, z: 2}
-  content-panel:
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -56.415
+      z: 2
+  tab1-face:
     type: rectangle
-    width: 200.0
-    height: 124.0
-    color: '#121820'
-    offset: {x: 14.0, y: 22.0, z: -5.9}
-  content-edge:
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -36.55
+      z: -4
+    opacity: 225
+  tab1-edge:
     type: frame
-    width: 200.0
-    height: 124.0
-    thickness: 0.5
-    color: '#22303F'
-    offset: {x: 14.0, y: 22.0, z: -5.85}
-  row-1:
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -36.55
+      z: -3.8
+  tab1-icon:
+    type: item
+    material: minecraft:barrier
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -36.55
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab1-name:
     type: text
-    font: minecraft:default
-    content: '&#8FA0B3昵称  &#E8EEF5%liuchat_nick%'
-    size: 4.0
+    font: rsmenu:misans
+    content: '&#E8EEF5屏蔽'
+    size: 3.953
     alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 66.0, z: 2}
-  row-2:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3频道  &#E8EEF5%liuchat_channel_name%'
-    size: 4.0
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 54.0, z: 2}
-  row-3:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3禁言  &#E8EEF5%liuchat_muted% %liuchat_muted_time%'
-    size: 4.0
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 42.0, z: 2}
-  row-4:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3冷却  &#E8EEF5%liuchat_cooldown% 秒'
-    size: 4.0
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 30.0, z: 2}
-  row-5:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3喇叭  &#E8EEF5%liuchat_horn_balance%'
-    size: 4.0
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 18.0, z: 2}
-  row-6:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3屏蔽  &#E8EEF5%liuchat_ignore_count% 人'
-    size: 4.0
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 6.0, z: 2}
-  row-7:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3最近  &#E8EEF5%liuchat_recent_contact%'
-    size: 4.0
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: -6.0, z: 2}
-  row-8:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3AI  &#E8EEF5%liuchat_ai%'
-    size: 4.0
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: -18.0, z: 2}
-  btn-reply-bg:
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -38.565
+      z: 2
+  tab2-face:
     type: rectangle
-    width: 42.0
-    height: 11.0
-    color: '#1B2A1D'
-    offset: {x: -58.0, y: -32.0, z: -5.8}
-  btn-reply-txt:
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -18.7
+      z: -4
+    opacity: 225
+  tab2-edge:
+    type: frame
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -18.7
+      z: -3.8
+  tab2-icon:
+    type: item
+    material: minecraft:clock
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -18.7
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab2-name:
     type: text
-    font: minecraft:default
-    content: '&#7BD46A回复'
-    size: 3.6
+    font: rsmenu:misans
+    content: '&#E8EEF5最近'
+    size: 3.953
     alignment: center
-    line-width: 40.0
-    offset: {x: -58.0, y: -32.0, z: 2}
-  btn-ignore-bg:
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -20.716
+      z: 2
+  tab3-face:
     type: rectangle
-    width: 42.0
-    height: 11.0
-    color: '#2A1B1B'
-    offset: {x: -10.0, y: -32.0, z: -5.8}
-  btn-ignore-txt:
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -0.85
+      z: -4
+    opacity: 225
+  tab3-edge:
+    type: frame
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -0.85
+      z: -3.8
+  tab3-icon:
+    type: item
+    material: minecraft:book
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -0.85
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab3-name:
     type: text
-    font: minecraft:default
-    content: '&#E08585忽略'
-    size: 3.6
+    font: rsmenu:misans
+    content: '&#E8EEF5说明'
+    size: 3.953
     alignment: center
-    line-width: 40.0
-    offset: {x: -10.0, y: -32.0, z: 2}
-  btn-channel-bg:
-    type: rectangle
-    width: 42.0
-    height: 11.0
-    color: '#1B2330'
-    offset: {x: 38.0, y: -32.0, z: -5.8}
-  btn-channel-txt:
-    type: text
-    font: minecraft:default
-    content: '&#8FB6E0频道'
-    size: 3.6
-    alignment: center
-    line-width: 40.0
-    offset: {x: 38.0, y: -32.0, z: 2}
-  btn-ai-bg:
-    type: rectangle
-    width: 42.0
-    height: 11.0
-    color: '#2A2430'
-    offset: {x: 86.0, y: -32.0, z: -5.8}
-  btn-ai-txt:
-    type: text
-    font: minecraft:default
-    content: '&#C9A6E0AI'
-    size: 3.6
-    alignment: center
-    line-width: 40.0
-    offset: {x: 86.0, y: -32.0, z: 2}
-  footer:
-    type: rectangle
-    width: 272.0
-    height: 13.0
-    color: '#0D1216'
-    offset: {x: 0.0, y: -70.0, z: -5.9}
-  footer-line:
-    type: rectangle
-    width: 272.0
-    height: 0.5
-    color: '#2A3644'
-    offset: {x: 0.0, y: -63.5, z: -5.85}
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -2.866
+      z: 2
   footer-hint:
     type: text
-    font: minecraft:default
-    content: '&#6F7F91/liuc menu · /r · /liuc ask'
-    size: 3.2
+    font: rsmenu:misans
+    content: '&#8FA0B3聊天中心 · 状态'
+    size: 2.933
     alignment: center
-    line-width: 150.0
-    offset: {x: -46.0, y: -70.0, z: 2}
+    line-width: 340.0
+    offset:
+      x: -113.878
+      y: -71.705
+      z: 2
   friend-bg:
     type: rectangle
     width: 34.0
-    height: 11.0
-    color: '#16202A'
-    offset: {x: 52.0, y: -70.0, z: -5.8}
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 76.5
+      y: -70.125
+      z: -5.8
+    opacity: 210
+  friend-edge:
+    type: frame
+    width: 34.0
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 76.5
+      y: -70.125
+      z: -5.7
   friend-txt:
     type: text
-    font: minecraft:default
-    content: '&#8FA0B3好友'
-    size: 3.4
+    font: rsmenu:misans
+    content: '&#E8EEF5好友'
+    size: 2.933
     alignment: center
-    line-width: 32.0
-    offset: {x: 52.0, y: -70.0, z: 2}
+    line-width: 340.0
+    offset:
+      x: 76.5
+      y: -71.621
+      z: 2
   mail-bg:
     type: rectangle
     width: 34.0
-    height: 11.0
-    color: '#16202A'
-    offset: {x: 92.0, y: -70.0, z: -5.8}
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 113.9
+      y: -70.125
+      z: -5.8
+    opacity: 210
+  mail-edge:
+    type: frame
+    width: 34.0
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 113.9
+      y: -70.125
+      z: -5.7
   mail-txt:
     type: text
-    font: minecraft:default
-    content: '&#8FA0B3邮件'
-    size: 3.4
+    font: rsmenu:misans
+    content: '&#E8EEF5邮件'
+    size: 2.933
     alignment: center
-    line-width: 32.0
-    offset: {x: 92.0, y: -70.0, z: 2}
+    line-width: 340.0
+    offset:
+      x: 113.9
+      y: -71.621
+      z: 2
+  profile-face:
+    type: rectangle
+    width: 171.7
+    height: 34.0
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: 42.5
+      z: -4
+    opacity: 185
+  profile-edge:
+    type: frame
+    width: 171.7
+    height: 34.0
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: 46.75
+      y: 42.5
+      z: -3.8
+  profile-label:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3昵称'
+    size: 2.677
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 50.485
+      z: 2
+  profile-nick:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_nick%'
+    size: 4.972
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 35.289
+      z: 2
+  channel-chip:
+    type: rectangle
+    width: 59.5
+    height: 11.05
+    color: '#16281F'
+    offset:
+      x: 98.6
+      y: 51.85
+      z: -3.9
+    opacity: 225
+  channel-chip-edge:
+    type: frame
+    width: 59.5
+    height: 11.05
+    thickness: 0.51
+    color: '#22C55E'
+    offset:
+      x: 98.6
+      y: 51.85
+      z: -3.85
+  channel-txt:
+    type: text
+    font: rsmenu:misans
+    content: '&#22C55E频道 %liuchat_channel_name%'
+    size: 2.933
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 98.6
+      y: 50.354
+      z: 2
+  s1-face:
+    type: rectangle
+    width: 81.6
+    height: 25.5
+    color: '#1E2A36'
+    offset:
+      x: 1.7
+      y: 8.5
+      z: -4
+    opacity: 185
+  s1-edge:
+    type: frame
+    width: 81.6
+    height: 25.5
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: 1.7
+      y: 8.5
+      z: -3.8
+  s1-label:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3喇叭余额'
+    size: 2.677
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 1.7
+      y: 12.745
+      z: 2
+  s1-value:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_horn_balance%'
+    size: 4.462
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 1.7
+      y: 1.465
+      z: 2
+  s2-face:
+    type: rectangle
+    width: 81.6
+    height: 25.5
+    color: '#1E2A36'
+    offset:
+      x: 91.8
+      y: 8.5
+      z: -4
+    opacity: 185
+  s2-edge:
+    type: frame
+    width: 81.6
+    height: 25.5
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: 91.8
+      y: 8.5
+      z: -3.8
+  s2-label:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3屏蔽人数'
+    size: 2.677
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 91.8
+      y: 12.745
+      z: 2
+  s2-value:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_ignore_count% 人'
+    size: 4.462
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 91.8
+      y: 1.465
+      z: 2
+  s3-face:
+    type: rectangle
+    width: 81.6
+    height: 25.5
+    color: '#1E2A36'
+    offset:
+      x: 1.7
+      y: -18.7
+      z: -4
+    opacity: 185
+  s3-edge:
+    type: frame
+    width: 81.6
+    height: 25.5
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: 1.7
+      y: -18.7
+      z: -3.8
+  s3-label:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3发言冷却'
+    size: 2.677
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 1.7
+      y: -14.455
+      z: 2
+  s3-value:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_cooldown% 秒'
+    size: 4.462
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 1.7
+      y: -25.736
+      z: 2
+  s4-face:
+    type: rectangle
+    width: 81.6
+    height: 25.5
+    color: '#1E2A36'
+    offset:
+      x: 91.8
+      y: -18.7
+      z: -4
+    opacity: 185
+  s4-edge:
+    type: frame
+    width: 81.6
+    height: 25.5
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: 91.8
+      y: -18.7
+      z: -3.8
+  s4-label:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3最近私聊'
+    size: 2.677
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 91.8
+      y: -14.455
+      z: 2
+  s4-value:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_recent_contact%'
+    size: 4.462
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 91.8
+      y: -25.736
+      z: 2
+  act-reply-face:
+    type: rectangle
+    width: 38.25
+    height: 13.6
+    color: '#1E2A36'
+    offset:
+      x: -19.975
+      y: -49.3
+      z: -4
+    opacity: 215
+  act-reply-edge:
+    type: frame
+    width: 38.25
+    height: 13.6
+    thickness: 0.595
+    color: '#22C55E'
+    offset:
+      x: -19.975
+      y: -49.3
+      z: -3.8
+  act-reply-txt:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5回复'
+    size: 3.442
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: -19.975
+      y: -51.056
+      z: 2
+  act-ignore-face:
+    type: rectangle
+    width: 38.25
+    height: 13.6
+    color: '#1E2A36'
+    offset:
+      x: 24.225
+      y: -49.3
+      z: -4
+    opacity: 215
+  act-ignore-edge:
+    type: frame
+    width: 38.25
+    height: 13.6
+    thickness: 0.595
+    color: '#E08585'
+    offset:
+      x: 24.225
+      y: -49.3
+      z: -3.8
+  act-ignore-txt:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5忽略'
+    size: 3.442
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 24.225
+      y: -51.056
+      z: 2
+  act-channel-face:
+    type: rectangle
+    width: 38.25
+    height: 13.6
+    color: '#1E2A36'
+    offset:
+      x: 68.425
+      y: -49.3
+      z: -4
+    opacity: 215
+  act-channel-edge:
+    type: frame
+    width: 38.25
+    height: 13.6
+    thickness: 0.595
+    color: '#8FB6E0'
+    offset:
+      x: 68.425
+      y: -49.3
+      z: -3.8
+  act-channel-txt:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5频道'
+    size: 3.442
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 68.425
+      y: -51.056
+      z: 2
+  act-ai-face:
+    type: rectangle
+    width: 38.25
+    height: 13.6
+    color: '#1E2A36'
+    offset:
+      x: 112.625
+      y: -49.3
+      z: -4
+    opacity: 215
+  act-ai-edge:
+    type: frame
+    width: 38.25
+    height: 13.6
+    thickness: 0.595
+    color: '#C9A6E0'
+    offset:
+      x: 112.625
+      y: -49.3
+      z: -3.8
+  act-ai-txt:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5AI 助手'
+    size: 3.442
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 112.625
+      y: -51.056
+      z: 2
 backend:
   close:
-    x: 127.0
-    y: 69.5
-    width: 13.0
-    height: 13.0
+    x: 126.65
+    y: 68.0
+    width: 15.3
+    height: 15.3
+    tooltip:
+    - '&#E8EEF5关闭菜单'
     actions:
-      - close
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - close
   tab-status:
-    x: -102.0
-    y: 52.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -54.4
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#8FA0B3当前页'
+    - '&#E8EEF5状态'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
   tab-ignored:
-    x: -102.0
-    y: 36.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -36.55
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#E8EEF5屏蔽列表'
-      - '&#8FA0B3点击查看，可逐条取消屏蔽'
+    - '&#E8EEF5屏蔽'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'open: liuchat:chat-ignored'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat-ignored'
   tab-recent:
-    x: -102.0
-    y: 20.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -18.7
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#E8EEF5最近联系人'
-      - '&#8FA0B3点击查看，可直接回复'
+    - '&#E8EEF5最近'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'open: liuchat:chat-recent'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat-recent'
   tab-info:
-    x: -102.0
-    y: 4.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -0.85
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#E8EEF5说明与命令'
+    - '&#E8EEF5说明'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'open: liuchat:chat-info'
-  act-reply:
-    x: -58.0
-    y: -32.0
-    width: 42.0
-    height: 11.0
-    tooltip:
-      - '&#E8EEF5回复最近私聊'
-      - '&#8FA0B3点击后输入消息，等价于 /r <消息>'
-  act-ignore:
-    x: -10.0
-    y: -32.0
-    width: 42.0
-    height: 11.0
-    tooltip:
-      - '&#E8EEF5屏蔽玩家'
-      - '&#8FA0B3点击后输入玩家名，等价于 /ignore <玩家>'
-  act-channel:
-    x: 38.0
-    y: -32.0
-    width: 42.0
-    height: 11.0
-    tooltip:
-      - '&#E8EEF5切换频道'
-      - '&#8FA0B3点击后输入频道 ID，等价于 /liuc channel <频道>'
-  act-ai:
-    x: 86.0
-    y: -32.0
-    width: 42.0
-    height: 11.0
-    tooltip:
-      - '&#E8EEF5问 AI 助手'
-      - '&#8FA0B3点击后输入问题，等价于 /liuc ask <问题>'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat-info'
   friend:
-    x: 52.0
-    y: -70.0
+    x: 76.5
+    y: -70.125
     width: 34.0
-    height: 11.0
+    height: 11.05
     tooltip:
-      - '&#E8EEF5好友与邮件'
+    - '&#E8EEF5好友'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'command: friend'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'command: friend'
   mail:
-    x: 92.0
-    y: -70.0
+    x: 113.9
+    y: -70.125
     width: 34.0
-    height: 11.0
+    height: 11.05
     tooltip:
-      - '&#E8EEF5邮箱'
+    - '&#E8EEF5邮件'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'command: mail'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'command: mail'
+  act-reply:
+    x: -19.975
+    y: -49.3
+    width: 38.25
+    height: 13.6
+    tooltip:
+    - '&#E8EEF5回复'
+  act-ignore:
+    x: 24.225
+    y: -49.3
+    width: 38.25
+    height: 13.6
+    tooltip:
+    - '&#E8EEF5忽略'
+  act-channel:
+    x: 68.425
+    y: -49.3
+    width: 38.25
+    height: 13.6
+    tooltip:
+    - '&#E8EEF5频道'
+  act-ai:
+    x: 112.625
+    y: -49.3
+    width: 38.25
+    height: 13.6
+    tooltip:
+    - '&#E8EEF5AI 助手'
 ---
 schema-version: 1
 id: chat-ignored
@@ -406,449 +806,817 @@ canvas:
   rectangle-sizing: exact
 permission: ''
 frontend:
-  win-shadow:
+  win-bg:
+    type: image
+    source: /rs/bg-night.png
+    width: 352.0
+    height: 198.0
+    offset:
+      x: -10.0
+      y: -50.0
+      z: -7
+  win-film:
     type: rectangle
-    width: 280.0
-    height: 161.0
-    color: '#000000'
-    opacity: 120
-    offset: {x: 0.0, y: 0.0, z: -7}
-  win-panel:
+    width: 275.4
+    height: 156.4
+    color: '#0B1017'
+    offset:
+      x: 0.0
+      y: 0.0
+      z: -6.6
+    opacity: 88
+  footbar:
     type: rectangle
     width: 272.0
-    height: 153.0
-    color: '#0B1017'
-    offset: {x: 0.0, y: 0.0, z: -6}
-  win-edge:
-    type: frame
-    width: 271.0
-    height: 152.0
-    thickness: 0.6
-    color: '#22303F'
-    offset: {x: 0.0, y: 0.0, z: -5.95}
+    height: 14.45
+    color: '#0D1216'
+    offset:
+      x: 0.0
+      y: -69.275
+      z: -6.4
   titlebar:
     type: rectangle
     width: 272.0
-    height: 14.0
+    height: 17.0
     color: '#0D1216'
-    offset: {x: 0.0, y: 69.5, z: -5.9}
-  titlebar-line:
-    type: rectangle
-    width: 272.0
-    height: 0.5
-    color: '#2A3644'
-    offset: {x: 0.0, y: 62.4, z: -5.85}
+    offset:
+      x: 0.0
+      y: 68.0
+      z: -5.7
   title:
     type: text
-    font: minecraft:default
-    content: '&#E8EEF5&l聊天中心'
-    size: 5.0
+    font: rsmenu:misans
+    content: '&#22C55E久久生存&#E8EEF5聊天中心'
+    size: 4.59
     alignment: center
-    line-width: 240.0
-    offset: {x: 0.0, y: 69.5, z: 2}
+    line-width: 340.0
+    offset:
+      x: -103.132
+      y: 65.659
+      z: 2
   close-glyph:
     type: text
-    font: minecraft:default
-    content: '&#B9C6D4×'
-    size: 4.4
+    font: rsmenu:misans
+    content: '&#8FA0B3×'
+    size: 5.228
     alignment: center
-    line-width: 20.0
-    offset: {x: 127.0, y: 69.5, z: 2}
-  nav-panel:
+    line-width: 340.0
+    offset:
+      x: 126.65
+      y: 65.334
+      z: 2
+  mascot:
+    type: image
+    source: /rs/mascot-help.png
+    width: 91.8
+    height: 122.4
+    offset:
+      x: -94.047
+      y: -34.503
+      z: -5.0
+  tab0-face:
     type: rectangle
-    width: 60.0
-    height: 92.0
-    color: '#0E131A'
-    offset: {x: -102.0, y: 20.0, z: -5.9}
-  nav-edge:
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -54.4
+      z: -4
+    opacity: 225
+  tab0-edge:
     type: frame
-    width: 60.0
-    height: 92.0
-    thickness: 0.5
-    color: '#22303F'
-    offset: {x: -102.0, y: 20.0, z: -5.85}
-  tab-status-txt:
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -54.4
+      z: -3.8
+  tab0-icon:
+    type: item
+    material: minecraft:player_head
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -54.4
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab0-name:
     type: text
-    font: minecraft:default
-    content: '&#8FA0B3状态'
-    size: 3.8
+    font: rsmenu:misans
+    content: '&#E8EEF5状态'
+    size: 3.953
     alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 52.0, z: 2}
-  tab-ignored-bg:
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -56.415
+      z: 2
+  tab1-face:
     type: rectangle
-    width: 56.0
-    height: 13.0
-    color: '#1B2A1D'
-    offset: {x: -102.0, y: 36.0, z: -5.8}
-  tab-ignored-txt:
-    type: text
-    font: minecraft:default
-    content: '&#7BD46A&l屏蔽'
-    size: 3.8
-    alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 36.0, z: 2}
-  tab-recent-txt:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3最近'
-    size: 3.8
-    alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 20.0, z: 2}
-  tab-info-txt:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3说明'
-    size: 3.8
-    alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 4.0, z: 2}
-  content-panel:
-    type: rectangle
-    width: 200.0
-    height: 124.0
-    color: '#121820'
-    offset: {x: 14.0, y: 22.0, z: -5.9}
-  content-edge:
+    width: 78.2
+    height: 15.3
+    color: '#16281F'
+    offset:
+      x: -90.1
+      y: -36.55
+      z: -4
+    opacity: 225
+  tab1-edge:
     type: frame
-    width: 200.0
-    height: 124.0
-    thickness: 0.5
-    color: '#22303F'
-    offset: {x: 14.0, y: 22.0, z: -5.85}
-  hint:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3共 %liuchat_ignore_count% 人 · 点击条目取消屏蔽'
-    size: 3.4
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 66.0, z: 2}
-  ig-txt-1:
-    type: text
-    font: minecraft:default
-    content: '&#E8EEF5%liuchat_ignore_1%'
-    size: 3.8
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 54.0, z: 2}
-  ig-txt-2:
-    type: text
-    font: minecraft:default
-    content: '&#E8EEF5%liuchat_ignore_2%'
-    size: 3.8
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 42.0, z: 2}
-  ig-txt-3:
-    type: text
-    font: minecraft:default
-    content: '&#E8EEF5%liuchat_ignore_3%'
-    size: 3.8
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 30.0, z: 2}
-  ig-txt-4:
-    type: text
-    font: minecraft:default
-    content: '&#E8EEF5%liuchat_ignore_4%'
-    size: 3.8
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 18.0, z: 2}
-  ig-txt-5:
-    type: text
-    font: minecraft:default
-    content: '&#E8EEF5%liuchat_ignore_5%'
-    size: 3.8
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 6.0, z: 2}
-  ig-txt-6:
-    type: text
-    font: minecraft:default
-    content: '&#E8EEF5%liuchat_ignore_6%'
-    size: 3.8
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: -6.0, z: 2}
-  ig-txt-7:
-    type: text
-    font: minecraft:default
-    content: '&#E8EEF5%liuchat_ignore_7%'
-    size: 3.8
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: -18.0, z: 2}
-  ig-txt-8:
-    type: text
-    font: minecraft:default
-    content: '&#E8EEF5%liuchat_ignore_8%'
-    size: 3.8
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: -30.0, z: 2}
-  btn-reply-bg:
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#22C55E'
+    offset:
+      x: -90.1
+      y: -36.55
+      z: -3.8
+  tab1-bar:
     type: rectangle
-    width: 42.0
-    height: 11.0
-    color: '#1B2A1D'
-    offset: {x: -58.0, y: -44.0, z: -5.8}
-  btn-reply-txt:
+    width: 2.04
+    height: 10.2
+    color: '#22C55E'
+    offset:
+      x: -127.84
+      y: -36.55
+      z: -3.6
+  tab1-icon:
+    type: item
+    material: minecraft:barrier
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -36.55
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab1-name:
     type: text
-    font: minecraft:default
-    content: '&#7BD46A回复'
-    size: 3.6
+    font: rsmenu:misans
+    content: '&#22C55E屏蔽'
+    size: 3.953
     alignment: center
-    line-width: 40.0
-    offset: {x: -58.0, y: -44.0, z: 2}
-  btn-ignore-bg:
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -38.565
+      z: 2
+  tab2-face:
     type: rectangle
-    width: 42.0
-    height: 11.0
-    color: '#2A1B1B'
-    offset: {x: -10.0, y: -44.0, z: -5.8}
-  btn-ignore-txt:
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -18.7
+      z: -4
+    opacity: 225
+  tab2-edge:
+    type: frame
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -18.7
+      z: -3.8
+  tab2-icon:
+    type: item
+    material: minecraft:clock
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -18.7
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab2-name:
     type: text
-    font: minecraft:default
-    content: '&#E08585忽略'
-    size: 3.6
+    font: rsmenu:misans
+    content: '&#E8EEF5最近'
+    size: 3.953
     alignment: center
-    line-width: 40.0
-    offset: {x: -10.0, y: -44.0, z: 2}
-  btn-channel-bg:
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -20.716
+      z: 2
+  tab3-face:
     type: rectangle
-    width: 42.0
-    height: 11.0
-    color: '#1B2330'
-    offset: {x: 38.0, y: -44.0, z: -5.8}
-  btn-channel-txt:
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -0.85
+      z: -4
+    opacity: 225
+  tab3-edge:
+    type: frame
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -0.85
+      z: -3.8
+  tab3-icon:
+    type: item
+    material: minecraft:book
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -0.85
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab3-name:
     type: text
-    font: minecraft:default
-    content: '&#8FB6E0频道'
-    size: 3.6
+    font: rsmenu:misans
+    content: '&#E8EEF5说明'
+    size: 3.953
     alignment: center
-    line-width: 40.0
-    offset: {x: 38.0, y: -44.0, z: 2}
-  btn-ai-bg:
-    type: rectangle
-    width: 42.0
-    height: 11.0
-    color: '#2A2430'
-    offset: {x: 86.0, y: -44.0, z: -5.8}
-  btn-ai-txt:
-    type: text
-    font: minecraft:default
-    content: '&#C9A6E0AI'
-    size: 3.6
-    alignment: center
-    line-width: 40.0
-    offset: {x: 86.0, y: -44.0, z: 2}
-  footer:
-    type: rectangle
-    width: 272.0
-    height: 13.0
-    color: '#0D1216'
-    offset: {x: 0.0, y: -70.0, z: -5.9}
-  footer-line:
-    type: rectangle
-    width: 272.0
-    height: 0.5
-    color: '#2A3644'
-    offset: {x: 0.0, y: -63.5, z: -5.85}
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -2.866
+      z: 2
   footer-hint:
     type: text
-    font: minecraft:default
-    content: '&#6F7F91/liuc ignorelist · /liuc unignore'
-    size: 3.2
+    font: rsmenu:misans
+    content: '&#8FA0B3聊天中心 · 屏蔽'
+    size: 2.933
     alignment: center
-    line-width: 150.0
-    offset: {x: -46.0, y: -70.0, z: 2}
+    line-width: 340.0
+    offset:
+      x: -113.878
+      y: -71.705
+      z: 2
   friend-bg:
     type: rectangle
     width: 34.0
-    height: 11.0
-    color: '#16202A'
-    offset: {x: 52.0, y: -70.0, z: -5.8}
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 76.5
+      y: -70.125
+      z: -5.8
+    opacity: 210
+  friend-edge:
+    type: frame
+    width: 34.0
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 76.5
+      y: -70.125
+      z: -5.7
   friend-txt:
     type: text
-    font: minecraft:default
-    content: '&#8FA0B3好友'
-    size: 3.4
+    font: rsmenu:misans
+    content: '&#E8EEF5好友'
+    size: 2.933
     alignment: center
-    line-width: 32.0
-    offset: {x: 52.0, y: -70.0, z: 2}
+    line-width: 340.0
+    offset:
+      x: 76.5
+      y: -71.621
+      z: 2
   mail-bg:
     type: rectangle
     width: 34.0
-    height: 11.0
-    color: '#16202A'
-    offset: {x: 92.0, y: -70.0, z: -5.8}
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 113.9
+      y: -70.125
+      z: -5.8
+    opacity: 210
+  mail-edge:
+    type: frame
+    width: 34.0
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 113.9
+      y: -70.125
+      z: -5.7
   mail-txt:
     type: text
-    font: minecraft:default
-    content: '&#8FA0B3邮件'
-    size: 3.4
+    font: rsmenu:misans
+    content: '&#E8EEF5邮件'
+    size: 2.933
     alignment: center
-    line-width: 32.0
-    offset: {x: 92.0, y: -70.0, z: 2}
+    line-width: 340.0
+    offset:
+      x: 113.9
+      y: -71.621
+      z: 2
+  ig1-face:
+    type: rectangle
+    width: 171.7
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: 52.7
+      z: -4
+    opacity: 190
+  ig1-edge:
+    type: frame
+    width: 171.7
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 46.75
+      y: 52.7
+      z: -3.9
+  ig1-name:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_ignore_1%'
+    size: 3.442
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 50.944
+      z: 2
+  ig1-x:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3✕'
+    size: 3.188
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 119.0
+      y: 51.074
+      z: 2
+  ig2-face:
+    type: rectangle
+    width: 171.7
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: 40.375
+      z: -4
+    opacity: 190
+  ig2-edge:
+    type: frame
+    width: 171.7
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 46.75
+      y: 40.375
+      z: -3.9
+  ig2-name:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_ignore_2%'
+    size: 3.442
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 38.619
+      z: 2
+  ig2-x:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3✕'
+    size: 3.188
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 119.0
+      y: 38.749
+      z: 2
+  ig3-face:
+    type: rectangle
+    width: 171.7
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: 28.05
+      z: -4
+    opacity: 190
+  ig3-edge:
+    type: frame
+    width: 171.7
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 46.75
+      y: 28.05
+      z: -3.9
+  ig3-name:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_ignore_3%'
+    size: 3.442
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 26.294
+      z: 2
+  ig3-x:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3✕'
+    size: 3.188
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 119.0
+      y: 26.424
+      z: 2
+  ig4-face:
+    type: rectangle
+    width: 171.7
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: 15.725
+      z: -4
+    opacity: 190
+  ig4-edge:
+    type: frame
+    width: 171.7
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 46.75
+      y: 15.725
+      z: -3.9
+  ig4-name:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_ignore_4%'
+    size: 3.442
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 13.969
+      z: 2
+  ig4-x:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3✕'
+    size: 3.188
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 119.0
+      y: 14.099
+      z: 2
+  ig5-face:
+    type: rectangle
+    width: 171.7
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: 3.4
+      z: -4
+    opacity: 190
+  ig5-edge:
+    type: frame
+    width: 171.7
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 46.75
+      y: 3.4
+      z: -3.9
+  ig5-name:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_ignore_5%'
+    size: 3.442
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 1.644
+      z: 2
+  ig5-x:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3✕'
+    size: 3.188
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 119.0
+      y: 1.774
+      z: 2
+  ig6-face:
+    type: rectangle
+    width: 171.7
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: -8.925
+      z: -4
+    opacity: 190
+  ig6-edge:
+    type: frame
+    width: 171.7
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 46.75
+      y: -8.925
+      z: -3.9
+  ig6-name:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_ignore_6%'
+    size: 3.442
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: -10.681
+      z: 2
+  ig6-x:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3✕'
+    size: 3.188
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 119.0
+      y: -10.55
+      z: 2
+  ig7-face:
+    type: rectangle
+    width: 171.7
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: -21.25
+      z: -4
+    opacity: 190
+  ig7-edge:
+    type: frame
+    width: 171.7
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 46.75
+      y: -21.25
+      z: -3.9
+  ig7-name:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_ignore_7%'
+    size: 3.442
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: -23.006
+      z: 2
+  ig7-x:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3✕'
+    size: 3.188
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 119.0
+      y: -22.876
+      z: 2
+  ig8-face:
+    type: rectangle
+    width: 171.7
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: -33.575
+      z: -4
+    opacity: 190
+  ig8-edge:
+    type: frame
+    width: 171.7
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 46.75
+      y: -33.575
+      z: -3.9
+  ig8-name:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_ignore_8%'
+    size: 3.442
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: -35.331
+      z: 2
+  ig8-x:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3✕'
+    size: 3.188
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 119.0
+      y: -35.201
+      z: 2
+  ig-tip:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3共 %liuchat_ignore_count% 人 · 点击条目取消屏蔽 · /liuc unignore <玩家>'
+    size: 2.805
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: -57.531
+      z: 2
 backend:
   close:
-    x: 127.0
-    y: 69.5
-    width: 13.0
-    height: 13.0
+    x: 126.65
+    y: 68.0
+    width: 15.3
+    height: 15.3
+    tooltip:
+    - '&#E8EEF5关闭菜单'
     actions:
-      - close
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - close
   tab-status:
-    x: -102.0
-    y: 52.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -54.4
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#E8EEF5状态'
-      - '&#8FA0B3昵称、禁言、冷却、喇叭余额'
+    - '&#E8EEF5状态'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'open: liuchat:chat'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat'
   tab-ignored:
-    x: -102.0
-    y: 36.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -36.55
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#8FA0B3当前页'
+    - '&#E8EEF5屏蔽'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
   tab-recent:
-    x: -102.0
-    y: 20.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -18.7
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#E8EEF5最近联系人'
-      - '&#8FA0B3点击查看，可直接回复'
+    - '&#E8EEF5最近'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'open: liuchat:chat-recent'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat-recent'
   tab-info:
-    x: -102.0
-    y: 4.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -0.85
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#E8EEF5说明与命令'
+    - '&#E8EEF5说明'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'open: liuchat:chat-info'
-  ignore-1:
-    x: 14.0
-    y: 54.0
-    width: 188.0
-    height: 11.0
-    tooltip:
-      - '&#E08585点击取消屏蔽 %liuchat_ignore_1%'
-  ignore-2:
-    x: 14.0
-    y: 42.0
-    width: 188.0
-    height: 11.0
-    tooltip:
-      - '&#E08585点击取消屏蔽 %liuchat_ignore_2%'
-  ignore-3:
-    x: 14.0
-    y: 30.0
-    width: 188.0
-    height: 11.0
-    tooltip:
-      - '&#E08585点击取消屏蔽 %liuchat_ignore_3%'
-  ignore-4:
-    x: 14.0
-    y: 18.0
-    width: 188.0
-    height: 11.0
-    tooltip:
-      - '&#E08585点击取消屏蔽 %liuchat_ignore_4%'
-  ignore-5:
-    x: 14.0
-    y: 6.0
-    width: 188.0
-    height: 11.0
-    tooltip:
-      - '&#E08585点击取消屏蔽 %liuchat_ignore_5%'
-  ignore-6:
-    x: 14.0
-    y: -6.0
-    width: 188.0
-    height: 11.0
-    tooltip:
-      - '&#E08585点击取消屏蔽 %liuchat_ignore_6%'
-  ignore-7:
-    x: 14.0
-    y: -18.0
-    width: 188.0
-    height: 11.0
-    tooltip:
-      - '&#E08585点击取消屏蔽 %liuchat_ignore_7%'
-  ignore-8:
-    x: 14.0
-    y: -30.0
-    width: 188.0
-    height: 11.0
-    tooltip:
-      - '&#E08585点击取消屏蔽 %liuchat_ignore_8%'
-  act-reply:
-    x: -58.0
-    y: -44.0
-    width: 42.0
-    height: 11.0
-    tooltip:
-      - '&#E8EEF5回复最近私聊'
-      - '&#8FA0B3点击后输入消息，等价于 /r <消息>'
-  act-ignore:
-    x: -10.0
-    y: -44.0
-    width: 42.0
-    height: 11.0
-    tooltip:
-      - '&#E8EEF5屏蔽玩家'
-      - '&#8FA0B3点击后输入玩家名，等价于 /ignore <玩家>'
-  act-channel:
-    x: 38.0
-    y: -44.0
-    width: 42.0
-    height: 11.0
-    tooltip:
-      - '&#E8EEF5切换频道'
-      - '&#8FA0B3点击后输入频道 ID，等价于 /liuc channel <频道>'
-  act-ai:
-    x: 86.0
-    y: -44.0
-    width: 42.0
-    height: 11.0
-    tooltip:
-      - '&#E8EEF5问 AI 助手'
-      - '&#8FA0B3点击后输入问题，等价于 /liuc ask <问题>'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat-info'
   friend:
-    x: 52.0
-    y: -70.0
+    x: 76.5
+    y: -70.125
     width: 34.0
-    height: 11.0
+    height: 11.05
     tooltip:
-      - '&#E8EEF5好友与邮件'
+    - '&#E8EEF5好友'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'command: friend'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'command: friend'
   mail:
-    x: 92.0
-    y: -70.0
+    x: 113.9
+    y: -70.125
     width: 34.0
-    height: 11.0
+    height: 11.05
     tooltip:
-      - '&#E8EEF5邮箱'
+    - '&#E8EEF5邮件'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'command: mail'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'command: mail'
+  ignore-1:
+    x: 46.75
+    y: 52.7
+    width: 171.7
+    height: 11.05
+    tooltip:
+    - '&#E8EEF5取消屏蔽'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+  ignore-2:
+    x: 46.75
+    y: 40.375
+    width: 171.7
+    height: 11.05
+    tooltip:
+    - '&#E8EEF5取消屏蔽'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+  ignore-3:
+    x: 46.75
+    y: 28.05
+    width: 171.7
+    height: 11.05
+    tooltip:
+    - '&#E8EEF5取消屏蔽'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+  ignore-4:
+    x: 46.75
+    y: 15.725
+    width: 171.7
+    height: 11.05
+    tooltip:
+    - '&#E8EEF5取消屏蔽'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+  ignore-5:
+    x: 46.75
+    y: 3.4
+    width: 171.7
+    height: 11.05
+    tooltip:
+    - '&#E8EEF5取消屏蔽'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+  ignore-6:
+    x: 46.75
+    y: -8.925
+    width: 171.7
+    height: 11.05
+    tooltip:
+    - '&#E8EEF5取消屏蔽'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+  ignore-7:
+    x: 46.75
+    y: -21.25
+    width: 171.7
+    height: 11.05
+    tooltip:
+    - '&#E8EEF5取消屏蔽'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+  ignore-8:
+    x: 46.75
+    y: -33.575
+    width: 171.7
+    height: 11.05
+    tooltip:
+    - '&#E8EEF5取消屏蔽'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
 ---
 schema-version: 1
 id: chat-recent
@@ -861,353 +1629,512 @@ canvas:
   rectangle-sizing: exact
 permission: ''
 frontend:
-  win-shadow:
+  win-bg:
+    type: image
+    source: /rs/bg-night.png
+    width: 352.0
+    height: 198.0
+    offset:
+      x: -10.0
+      y: -50.0
+      z: -7
+  win-film:
     type: rectangle
-    width: 280.0
-    height: 161.0
-    color: '#000000'
-    opacity: 120
-    offset: {x: 0.0, y: 0.0, z: -7}
-  win-panel:
+    width: 275.4
+    height: 156.4
+    color: '#0B1017'
+    offset:
+      x: 0.0
+      y: 0.0
+      z: -6.6
+    opacity: 88
+  footbar:
     type: rectangle
     width: 272.0
-    height: 153.0
-    color: '#0B1017'
-    offset: {x: 0.0, y: 0.0, z: -6}
-  win-edge:
-    type: frame
-    width: 271.0
-    height: 152.0
-    thickness: 0.6
-    color: '#22303F'
-    offset: {x: 0.0, y: 0.0, z: -5.95}
+    height: 14.45
+    color: '#0D1216'
+    offset:
+      x: 0.0
+      y: -69.275
+      z: -6.4
   titlebar:
     type: rectangle
     width: 272.0
-    height: 14.0
+    height: 17.0
     color: '#0D1216'
-    offset: {x: 0.0, y: 69.5, z: -5.9}
-  titlebar-line:
-    type: rectangle
-    width: 272.0
-    height: 0.5
-    color: '#2A3644'
-    offset: {x: 0.0, y: 62.4, z: -5.85}
+    offset:
+      x: 0.0
+      y: 68.0
+      z: -5.7
   title:
     type: text
-    font: minecraft:default
-    content: '&#E8EEF5&l聊天中心'
-    size: 5.0
+    font: rsmenu:misans
+    content: '&#22C55E久久生存&#E8EEF5聊天中心'
+    size: 4.59
     alignment: center
-    line-width: 240.0
-    offset: {x: 0.0, y: 69.5, z: 2}
+    line-width: 340.0
+    offset:
+      x: -103.132
+      y: 65.659
+      z: 2
   close-glyph:
     type: text
-    font: minecraft:default
-    content: '&#B9C6D4×'
-    size: 4.4
+    font: rsmenu:misans
+    content: '&#8FA0B3×'
+    size: 5.228
     alignment: center
-    line-width: 20.0
-    offset: {x: 127.0, y: 69.5, z: 2}
-  nav-panel:
+    line-width: 340.0
+    offset:
+      x: 126.65
+      y: 65.334
+      z: 2
+  mascot:
+    type: image
+    source: /rs/mascot-help.png
+    width: 91.8
+    height: 122.4
+    offset:
+      x: -94.047
+      y: -34.503
+      z: -5.0
+  tab0-face:
     type: rectangle
-    width: 60.0
-    height: 92.0
-    color: '#0E131A'
-    offset: {x: -102.0, y: 20.0, z: -5.9}
-  nav-edge:
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -54.4
+      z: -4
+    opacity: 225
+  tab0-edge:
     type: frame
-    width: 60.0
-    height: 92.0
-    thickness: 0.5
-    color: '#22303F'
-    offset: {x: -102.0, y: 20.0, z: -5.85}
-  tab-status-txt:
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -54.4
+      z: -3.8
+  tab0-icon:
+    type: item
+    material: minecraft:player_head
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -54.4
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab0-name:
     type: text
-    font: minecraft:default
-    content: '&#8FA0B3状态'
-    size: 3.8
+    font: rsmenu:misans
+    content: '&#E8EEF5状态'
+    size: 3.953
     alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 52.0, z: 2}
-  tab-ignored-txt:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3屏蔽'
-    size: 3.8
-    alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 36.0, z: 2}
-  tab-recent-bg:
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -56.415
+      z: 2
+  tab1-face:
     type: rectangle
-    width: 56.0
-    height: 13.0
-    color: '#1B2A1D'
-    offset: {x: -102.0, y: 20.0, z: -5.8}
-  tab-recent-txt:
-    type: text
-    font: minecraft:default
-    content: '&#7BD46A&l最近'
-    size: 3.8
-    alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 20.0, z: 2}
-  tab-info-txt:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3说明'
-    size: 3.8
-    alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 4.0, z: 2}
-  content-panel:
-    type: rectangle
-    width: 200.0
-    height: 124.0
-    color: '#121820'
-    offset: {x: 14.0, y: 22.0, z: -5.9}
-  content-edge:
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -36.55
+      z: -4
+    opacity: 225
+  tab1-edge:
     type: frame
-    width: 200.0
-    height: 124.0
-    thickness: 0.5
-    color: '#22303F'
-    offset: {x: 14.0, y: 22.0, z: -5.85}
-  recent-title:
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -36.55
+      z: -3.8
+  tab1-icon:
+    type: item
+    material: minecraft:barrier
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -36.55
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab1-name:
     type: text
-    font: minecraft:default
-    content: '&#8FA0B3最近私聊对象'
-    size: 3.4
+    font: rsmenu:misans
+    content: '&#E8EEF5屏蔽'
+    size: 3.953
     alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 60.0, z: 2}
-  recent-value:
-    type: text
-    font: minecraft:default
-    content: '&#E8EEF5&l%liuchat_recent_contact%'
-    size: 6.0
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 44.0, z: 2}
-  recent-hint:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3点击「回复」输入消息，等价于 /r <消息>'
-    size: 3.4
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 28.0, z: 2}
-  recent-hint2:
-    type: text
-    font: minecraft:default
-    content: '&#6F7F91记录仅保留本次运行期间；切换子服后重新打开菜单'
-    size: 3.2
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 16.0, z: 2}
-  btn-reply-bg:
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -38.565
+      z: 2
+  tab2-face:
     type: rectangle
-    width: 42.0
-    height: 11.0
-    color: '#1B2A1D'
-    offset: {x: -58.0, y: -32.0, z: -5.8}
-  btn-reply-txt:
+    width: 78.2
+    height: 15.3
+    color: '#16281F'
+    offset:
+      x: -90.1
+      y: -18.7
+      z: -4
+    opacity: 225
+  tab2-edge:
+    type: frame
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#22C55E'
+    offset:
+      x: -90.1
+      y: -18.7
+      z: -3.8
+  tab2-bar:
+    type: rectangle
+    width: 2.04
+    height: 10.2
+    color: '#22C55E'
+    offset:
+      x: -127.84
+      y: -18.7
+      z: -3.6
+  tab2-icon:
+    type: item
+    material: minecraft:clock
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -18.7
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab2-name:
     type: text
-    font: minecraft:default
-    content: '&#7BD46A回复'
-    size: 3.6
+    font: rsmenu:misans
+    content: '&#22C55E最近'
+    size: 3.953
     alignment: center
-    line-width: 40.0
-    offset: {x: -58.0, y: -32.0, z: 2}
-  btn-ignore-bg:
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -20.716
+      z: 2
+  tab3-face:
     type: rectangle
-    width: 42.0
-    height: 11.0
-    color: '#2A1B1B'
-    offset: {x: -10.0, y: -32.0, z: -5.8}
-  btn-ignore-txt:
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -0.85
+      z: -4
+    opacity: 225
+  tab3-edge:
+    type: frame
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -0.85
+      z: -3.8
+  tab3-icon:
+    type: item
+    material: minecraft:book
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -0.85
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab3-name:
     type: text
-    font: minecraft:default
-    content: '&#E08585忽略'
-    size: 3.6
+    font: rsmenu:misans
+    content: '&#E8EEF5说明'
+    size: 3.953
     alignment: center
-    line-width: 40.0
-    offset: {x: -10.0, y: -32.0, z: 2}
-  btn-channel-bg:
-    type: rectangle
-    width: 42.0
-    height: 11.0
-    color: '#1B2330'
-    offset: {x: 38.0, y: -32.0, z: -5.8}
-  btn-channel-txt:
-    type: text
-    font: minecraft:default
-    content: '&#8FB6E0频道'
-    size: 3.6
-    alignment: center
-    line-width: 40.0
-    offset: {x: 38.0, y: -32.0, z: 2}
-  btn-ai-bg:
-    type: rectangle
-    width: 42.0
-    height: 11.0
-    color: '#2A2430'
-    offset: {x: 86.0, y: -32.0, z: -5.8}
-  btn-ai-txt:
-    type: text
-    font: minecraft:default
-    content: '&#C9A6E0AI'
-    size: 3.6
-    alignment: center
-    line-width: 40.0
-    offset: {x: 86.0, y: -32.0, z: 2}
-  footer:
-    type: rectangle
-    width: 272.0
-    height: 13.0
-    color: '#0D1216'
-    offset: {x: 0.0, y: -70.0, z: -5.9}
-  footer-line:
-    type: rectangle
-    width: 272.0
-    height: 0.5
-    color: '#2A3644'
-    offset: {x: 0.0, y: -63.5, z: -5.85}
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -2.866
+      z: 2
   footer-hint:
     type: text
-    font: minecraft:default
-    content: '&#6F7F91/r <消息> · /msg <玩家> <消息>'
-    size: 3.2
+    font: rsmenu:misans
+    content: '&#8FA0B3聊天中心 · 最近'
+    size: 2.933
     alignment: center
-    line-width: 150.0
-    offset: {x: -46.0, y: -70.0, z: 2}
+    line-width: 340.0
+    offset:
+      x: -113.878
+      y: -71.705
+      z: 2
   friend-bg:
     type: rectangle
     width: 34.0
-    height: 11.0
-    color: '#16202A'
-    offset: {x: 52.0, y: -70.0, z: -5.8}
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 76.5
+      y: -70.125
+      z: -5.8
+    opacity: 210
+  friend-edge:
+    type: frame
+    width: 34.0
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 76.5
+      y: -70.125
+      z: -5.7
   friend-txt:
     type: text
-    font: minecraft:default
-    content: '&#8FA0B3好友'
-    size: 3.4
+    font: rsmenu:misans
+    content: '&#E8EEF5好友'
+    size: 2.933
     alignment: center
-    line-width: 32.0
-    offset: {x: 52.0, y: -70.0, z: 2}
+    line-width: 340.0
+    offset:
+      x: 76.5
+      y: -71.621
+      z: 2
   mail-bg:
     type: rectangle
     width: 34.0
-    height: 11.0
-    color: '#16202A'
-    offset: {x: 92.0, y: -70.0, z: -5.8}
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 113.9
+      y: -70.125
+      z: -5.8
+    opacity: 210
+  mail-edge:
+    type: frame
+    width: 34.0
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 113.9
+      y: -70.125
+      z: -5.7
   mail-txt:
     type: text
-    font: minecraft:default
-    content: '&#8FA0B3邮件'
-    size: 3.4
+    font: rsmenu:misans
+    content: '&#E8EEF5邮件'
+    size: 2.933
     alignment: center
-    line-width: 32.0
-    offset: {x: 92.0, y: -70.0, z: 2}
+    line-width: 340.0
+    offset:
+      x: 113.9
+      y: -71.621
+      z: 2
+  rc-face:
+    type: rectangle
+    width: 171.7
+    height: 52.7
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: 30.6
+      z: -4
+    opacity: 200
+  rc-edge:
+    type: frame
+    width: 171.7
+    height: 52.7
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: 46.75
+      y: 30.6
+      z: -3.8
+  rc-label:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3最近私聊对象'
+    size: 2.933
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 46.104
+      z: 2
+  rc-name:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_recent_contact%'
+    size: 5.992
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 26.693
+      z: 2
+  rc-hint:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3点击下方「回复」输入消息'
+    size: 2.805
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 13.019
+      z: 2
+  rc-btn-face:
+    type: rectangle
+    width: 93.5
+    height: 15.3
+    color: '#16281F'
+    offset:
+      x: 46.75
+      y: -5.1
+      z: -4
+    opacity: 225
+  rc-btn-edge:
+    type: frame
+    width: 93.5
+    height: 15.3
+    thickness: 0.68
+    color: '#22C55E'
+    offset:
+      x: 46.75
+      y: -5.1
+      z: -3.8
+  rc-btn-txt:
+    type: text
+    font: rsmenu:misans
+    content: '&#22C55E回复'
+    size: 3.953
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: -7.116
+      z: 2
+  rc-bar:
+    type: rectangle
+    width: 171.7
+    height: 13.6
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: -32.3
+      z: -4
+    opacity: 170
+  rc-tip:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3输入后发送，等价于 /r <消息>'
+    size: 2.805
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: -33.731
+      z: 2
 backend:
   close:
-    x: 127.0
-    y: 69.5
-    width: 13.0
-    height: 13.0
+    x: 126.65
+    y: 68.0
+    width: 15.3
+    height: 15.3
+    tooltip:
+    - '&#E8EEF5关闭菜单'
     actions:
-      - close
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - close
   tab-status:
-    x: -102.0
-    y: 52.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -54.4
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#E8EEF5状态'
-      - '&#8FA0B3昵称、禁言、冷却、喇叭余额'
+    - '&#E8EEF5状态'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'open: liuchat:chat'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat'
   tab-ignored:
-    x: -102.0
-    y: 36.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -36.55
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#E8EEF5屏蔽列表'
-      - '&#8FA0B3点击查看，可逐条取消屏蔽'
+    - '&#E8EEF5屏蔽'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'open: liuchat:chat-ignored'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat-ignored'
   tab-recent:
-    x: -102.0
-    y: 20.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -18.7
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#8FA0B3当前页'
+    - '&#E8EEF5最近'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
   tab-info:
-    x: -102.0
-    y: 4.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -0.85
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#E8EEF5说明与命令'
+    - '&#E8EEF5说明'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'open: liuchat:chat-info'
-  act-reply:
-    x: -58.0
-    y: -32.0
-    width: 42.0
-    height: 11.0
-    tooltip:
-      - '&#E8EEF5回复最近私聊'
-      - '&#8FA0B3点击后输入消息，等价于 /r <消息>'
-  act-ignore:
-    x: -10.0
-    y: -32.0
-    width: 42.0
-    height: 11.0
-    tooltip:
-      - '&#E8EEF5屏蔽玩家'
-      - '&#8FA0B3点击后输入玩家名，等价于 /ignore <玩家>'
-  act-channel:
-    x: 38.0
-    y: -32.0
-    width: 42.0
-    height: 11.0
-    tooltip:
-      - '&#E8EEF5切换频道'
-      - '&#8FA0B3点击后输入频道 ID，等价于 /liuc channel <频道>'
-  act-ai:
-    x: 86.0
-    y: -32.0
-    width: 42.0
-    height: 11.0
-    tooltip:
-      - '&#E8EEF5问 AI 助手'
-      - '&#8FA0B3点击后输入问题，等价于 /liuc ask <问题>'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat-info'
   friend:
-    x: 52.0
-    y: -70.0
+    x: 76.5
+    y: -70.125
     width: 34.0
-    height: 11.0
+    height: 11.05
     tooltip:
-      - '&#E8EEF5好友与邮件'
+    - '&#E8EEF5好友'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'command: friend'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'command: friend'
   mail:
-    x: 92.0
-    y: -70.0
+    x: 113.9
+    y: -70.125
     width: 34.0
-    height: 11.0
+    height: 11.05
     tooltip:
-      - '&#E8EEF5邮箱'
+    - '&#E8EEF5邮件'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'command: mail'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'command: mail'
+  act-reply:
+    x: 46.75
+    y: -5.1
+    width: 93.5
+    height: 15.3
+    tooltip:
+    - '&#E8EEF5回复最近私聊'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
 ---
 schema-version: 1
 id: chat-info
@@ -1220,287 +2147,1185 @@ canvas:
   rectangle-sizing: exact
 permission: ''
 frontend:
-  win-shadow:
+  win-bg:
+    type: image
+    source: /rs/bg-night.png
+    width: 352.0
+    height: 198.0
+    offset:
+      x: -10.0
+      y: -50.0
+      z: -7
+  win-film:
     type: rectangle
-    width: 280.0
-    height: 161.0
-    color: '#000000'
-    opacity: 120
-    offset: {x: 0.0, y: 0.0, z: -7}
-  win-panel:
+    width: 275.4
+    height: 156.4
+    color: '#0B1017'
+    offset:
+      x: 0.0
+      y: 0.0
+      z: -6.6
+    opacity: 88
+  footbar:
     type: rectangle
     width: 272.0
-    height: 153.0
-    color: '#0B1017'
-    offset: {x: 0.0, y: 0.0, z: -6}
-  win-edge:
-    type: frame
-    width: 271.0
-    height: 152.0
-    thickness: 0.6
-    color: '#22303F'
-    offset: {x: 0.0, y: 0.0, z: -5.95}
+    height: 14.45
+    color: '#0D1216'
+    offset:
+      x: 0.0
+      y: -69.275
+      z: -6.4
   titlebar:
     type: rectangle
     width: 272.0
-    height: 14.0
+    height: 17.0
     color: '#0D1216'
-    offset: {x: 0.0, y: 69.5, z: -5.9}
-  titlebar-line:
-    type: rectangle
-    width: 272.0
-    height: 0.5
-    color: '#2A3644'
-    offset: {x: 0.0, y: 62.4, z: -5.85}
+    offset:
+      x: 0.0
+      y: 68.0
+      z: -5.7
   title:
     type: text
-    font: minecraft:default
-    content: '&#E8EEF5&l聊天中心'
-    size: 5.0
+    font: rsmenu:misans
+    content: '&#22C55E久久生存&#E8EEF5聊天中心'
+    size: 4.59
     alignment: center
-    line-width: 240.0
-    offset: {x: 0.0, y: 69.5, z: 2}
+    line-width: 340.0
+    offset:
+      x: -103.132
+      y: 65.659
+      z: 2
   close-glyph:
     type: text
-    font: minecraft:default
-    content: '&#B9C6D4×'
-    size: 4.4
+    font: rsmenu:misans
+    content: '&#8FA0B3×'
+    size: 5.228
     alignment: center
-    line-width: 20.0
-    offset: {x: 127.0, y: 69.5, z: 2}
-  nav-panel:
+    line-width: 340.0
+    offset:
+      x: 126.65
+      y: 65.334
+      z: 2
+  mascot:
+    type: image
+    source: /rs/mascot-help.png
+    width: 91.8
+    height: 122.4
+    offset:
+      x: -94.047
+      y: -34.503
+      z: -5.0
+  tab0-face:
     type: rectangle
-    width: 60.0
-    height: 92.0
-    color: '#0E131A'
-    offset: {x: -102.0, y: 20.0, z: -5.9}
-  nav-edge:
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -54.4
+      z: -4
+    opacity: 225
+  tab0-edge:
     type: frame
-    width: 60.0
-    height: 92.0
-    thickness: 0.5
-    color: '#22303F'
-    offset: {x: -102.0, y: 20.0, z: -5.85}
-  tab-status-txt:
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -54.4
+      z: -3.8
+  tab0-icon:
+    type: item
+    material: minecraft:player_head
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -54.4
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab0-name:
     type: text
-    font: minecraft:default
-    content: '&#8FA0B3状态'
-    size: 3.8
+    font: rsmenu:misans
+    content: '&#E8EEF5状态'
+    size: 3.953
     alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 52.0, z: 2}
-  tab-ignored-txt:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3屏蔽'
-    size: 3.8
-    alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 36.0, z: 2}
-  tab-recent-txt:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3最近'
-    size: 3.8
-    alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 20.0, z: 2}
-  tab-info-bg:
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -56.415
+      z: 2
+  tab1-face:
     type: rectangle
-    width: 56.0
-    height: 13.0
-    color: '#1B2A1D'
-    offset: {x: -102.0, y: 4.0, z: -5.8}
-  tab-info-txt:
-    type: text
-    font: minecraft:default
-    content: '&#7BD46A&l说明'
-    size: 3.8
-    alignment: center
-    line-width: 50.0
-    offset: {x: -102.0, y: 4.0, z: 2}
-  content-panel:
-    type: rectangle
-    width: 200.0
-    height: 124.0
-    color: '#121820'
-    offset: {x: 14.0, y: 22.0, z: -5.9}
-  content-edge:
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -36.55
+      z: -4
+    opacity: 225
+  tab1-edge:
     type: frame
-    width: 200.0
-    height: 124.0
-    thickness: 0.5
-    color: '#22303F'
-    offset: {x: 14.0, y: 22.0, z: -5.85}
-  info-1:
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -36.55
+      z: -3.8
+  tab1-icon:
+    type: item
+    material: minecraft:barrier
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -36.55
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab1-name:
     type: text
-    font: minecraft:default
-    content: '&#8FA0B3/liuc menu  &#E8EEF5重新打开本菜单'
-    size: 3.4
+    font: rsmenu:misans
+    content: '&#E8EEF5屏蔽'
+    size: 3.953
     alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 62.0, z: 2}
-  info-2:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3/r <消息>  &#E8EEF5回复最近私聊'
-    size: 3.4
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 50.0, z: 2}
-  info-3:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3/ignore <玩家>  &#E8EEF5屏蔽；/liuc unignore <玩家> 取消'
-    size: 3.4
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 38.0, z: 2}
-  info-4:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3/liuc channel <频道>  &#E8EEF5切换频道'
-    size: 3.4
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 26.0, z: 2}
-  info-5:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3/liuc ask <问题>  &#E8EEF5问 AI 助手'
-    size: 3.4
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 14.0, z: 2}
-  info-6:
-    type: text
-    font: minecraft:default
-    content: '&#8FA0B3/liuc nick <昵称>  &#E8EEF5改聊天昵称'
-    size: 3.4
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: 2.0, z: 2}
-  info-7:
-    type: text
-    font: minecraft:default
-    content: '&#6F7F91聊天菜单由 ArcMenu 渲染；皮肤可 /arcmenu edit menu liuchat:chat 调整'
-    size: 3.0
-    alignment: center
-    line-width: 188.0
-    offset: {x: 14.0, y: -12.0, z: 2}
-  footer:
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -38.565
+      z: 2
+  tab2-face:
     type: rectangle
-    width: 272.0
-    height: 13.0
-    color: '#0D1216'
-    offset: {x: 0.0, y: -70.0, z: -5.9}
-  footer-line:
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -18.7
+      z: -4
+    opacity: 225
+  tab2-edge:
+    type: frame
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -18.7
+      z: -3.8
+  tab2-icon:
+    type: item
+    material: minecraft:clock
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -18.7
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab2-name:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5最近'
+    size: 3.953
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -20.716
+      z: 2
+  tab3-face:
     type: rectangle
-    width: 272.0
-    height: 0.5
-    color: '#2A3644'
-    offset: {x: 0.0, y: -63.5, z: -5.85}
+    width: 78.2
+    height: 15.3
+    color: '#16281F'
+    offset:
+      x: -90.1
+      y: -0.85
+      z: -4
+    opacity: 225
+  tab3-edge:
+    type: frame
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#22C55E'
+    offset:
+      x: -90.1
+      y: -0.85
+      z: -3.8
+  tab3-bar:
+    type: rectangle
+    width: 2.04
+    height: 10.2
+    color: '#22C55E'
+    offset:
+      x: -127.84
+      y: -0.85
+      z: -3.6
+  tab3-icon:
+    type: item
+    material: minecraft:book
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -0.85
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab3-name:
+    type: text
+    font: rsmenu:misans
+    content: '&#22C55E说明'
+    size: 3.953
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -2.866
+      z: 2
   footer-hint:
     type: text
-    font: minecraft:default
-    content: '&#6F7F91需求/问题：联系服主'
-    size: 3.2
+    font: rsmenu:misans
+    content: '&#8FA0B3聊天中心 · 说明'
+    size: 2.933
     alignment: center
-    line-width: 150.0
-    offset: {x: -46.0, y: -70.0, z: 2}
+    line-width: 340.0
+    offset:
+      x: -113.878
+      y: -71.705
+      z: 2
   friend-bg:
     type: rectangle
     width: 34.0
-    height: 11.0
-    color: '#16202A'
-    offset: {x: 52.0, y: -70.0, z: -5.8}
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 76.5
+      y: -70.125
+      z: -5.8
+    opacity: 210
+  friend-edge:
+    type: frame
+    width: 34.0
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 76.5
+      y: -70.125
+      z: -5.7
   friend-txt:
     type: text
-    font: minecraft:default
-    content: '&#8FA0B3好友'
-    size: 3.4
+    font: rsmenu:misans
+    content: '&#E8EEF5好友'
+    size: 2.933
     alignment: center
-    line-width: 32.0
-    offset: {x: 52.0, y: -70.0, z: 2}
+    line-width: 340.0
+    offset:
+      x: 76.5
+      y: -71.621
+      z: 2
   mail-bg:
     type: rectangle
     width: 34.0
-    height: 11.0
-    color: '#16202A'
-    offset: {x: 92.0, y: -70.0, z: -5.8}
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 113.9
+      y: -70.125
+      z: -5.8
+    opacity: 210
+  mail-edge:
+    type: frame
+    width: 34.0
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 113.9
+      y: -70.125
+      z: -5.7
   mail-txt:
     type: text
-    font: minecraft:default
-    content: '&#8FA0B3邮件'
-    size: 3.4
+    font: rsmenu:misans
+    content: '&#E8EEF5邮件'
+    size: 2.933
     alignment: center
-    line-width: 32.0
-    offset: {x: 92.0, y: -70.0, z: 2}
+    line-width: 340.0
+    offset:
+      x: 113.9
+      y: -71.621
+      z: 2
+  in1-face:
+    type: rectangle
+    width: 171.7
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: 51.0
+      z: -4
+    opacity: 170
+  in1-line:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5/liuc menu   &#8FA0B3重新打开本菜单'
+    size: 3.315
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 49.309
+      z: 2
+  in2-face:
+    type: rectangle
+    width: 171.7
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: 38.25
+      z: -4
+    opacity: 170
+  in2-line:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5/r <消息>   &#8FA0B3回复最近私聊'
+    size: 3.315
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 36.559
+      z: 2
+  in3-face:
+    type: rectangle
+    width: 171.7
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: 25.5
+      z: -4
+    opacity: 170
+  in3-line:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5/ignore <玩家>   &#8FA0B3屏蔽，/liuc unignore 取消'
+    size: 3.315
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 23.809
+      z: 2
+  in4-face:
+    type: rectangle
+    width: 171.7
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: 12.75
+      z: -4
+    opacity: 170
+  in4-line:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5/liuc channel <ID>   &#8FA0B3切换聊天频道'
+    size: 3.315
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 11.059
+      z: 2
+  in5-face:
+    type: rectangle
+    width: 171.7
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: 0.0
+      z: -4
+    opacity: 170
+  in5-line:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5/liuc ask <问题>   &#8FA0B3问 AI 助手'
+    size: 3.315
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: -1.691
+      z: 2
+  in6-face:
+    type: rectangle
+    width: 171.7
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: -12.75
+      z: -4
+    opacity: 170
+  in6-line:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5/liuc nick <昵称>   &#8FA0B3修改聊天昵称'
+    size: 3.315
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: -14.441
+      z: 2
+  in-tip:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3聊天菜单由 ArcMenu 渲染 · 记录仅保留本次运行期间'
+    size: 2.805
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: -40.531
+      z: 2
 backend:
   close:
-    x: 127.0
-    y: 69.5
-    width: 13.0
-    height: 13.0
+    x: 126.65
+    y: 68.0
+    width: 15.3
+    height: 15.3
+    tooltip:
+    - '&#E8EEF5关闭菜单'
     actions:
-      - close
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - close
   tab-status:
-    x: -102.0
-    y: 52.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -54.4
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#E8EEF5状态'
-      - '&#8FA0B3昵称、禁言、冷却、喇叭余额'
+    - '&#E8EEF5状态'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'open: liuchat:chat'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat'
   tab-ignored:
-    x: -102.0
-    y: 36.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -36.55
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#E8EEF5屏蔽列表'
-      - '&#8FA0B3点击查看，可逐条取消屏蔽'
+    - '&#E8EEF5屏蔽'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'open: liuchat:chat-ignored'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat-ignored'
   tab-recent:
-    x: -102.0
-    y: 20.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -18.7
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#E8EEF5最近联系人'
-      - '&#8FA0B3点击查看，可直接回复'
+    - '&#E8EEF5最近'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'open: liuchat:chat-recent'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat-recent'
   tab-info:
-    x: -102.0
-    y: 4.0
-    width: 56.0
-    height: 13.0
+    x: -90.1
+    y: -0.85
+    width: 78.2
+    height: 15.3
     tooltip:
-      - '&#8FA0B3当前页'
+    - '&#E8EEF5说明'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
   friend:
-    x: 52.0
-    y: -70.0
+    x: 76.5
+    y: -70.125
     width: 34.0
-    height: 11.0
+    height: 11.05
     tooltip:
-      - '&#E8EEF5好友与邮件'
+    - '&#E8EEF5好友'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'command: friend'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'command: friend'
   mail:
-    x: 92.0
-    y: -70.0
+    x: 113.9
+    y: -70.125
     width: 34.0
-    height: 11.0
+    height: 11.05
     tooltip:
-      - '&#E8EEF5邮箱'
+    - '&#E8EEF5邮件'
     actions:
-      - 'sound: UI_BUTTON_CLICK-0.6-1.1'
-      - 'command: mail'
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'command: mail'
+---
+schema-version: 1
+id: chat-room
+canvas:
+  width: 272
+  height: 153
+  pixels-per-block: 42.7
+  distance: 3
+  depth-mode: layered
+  rectangle-sizing: exact
+permission: ''
+frontend:
+  win-bg:
+    type: image
+    source: /rs/bg-night.png
+    width: 352.0
+    height: 198.0
+    offset:
+      x: -10.0
+      y: -50.0
+      z: -7
+  win-film:
+    type: rectangle
+    width: 275.4
+    height: 156.4
+    color: '#0B1017'
+    offset:
+      x: 0.0
+      y: 0.0
+      z: -6.6
+    opacity: 88
+  footbar:
+    type: rectangle
+    width: 272.0
+    height: 14.45
+    color: '#0D1216'
+    offset:
+      x: 0.0
+      y: -69.275
+      z: -6.4
+  titlebar:
+    type: rectangle
+    width: 272.0
+    height: 17.0
+    color: '#0D1216'
+    offset:
+      x: 0.0
+      y: 68.0
+      z: -5.7
+  title:
+    type: text
+    font: rsmenu:misans
+    content: '&#22C55E久久生存&#E8EEF5聊天中心'
+    size: 4.59
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: -103.132
+      y: 65.659
+      z: 2
+  close-glyph:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3×'
+    size: 5.228
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 126.65
+      y: 65.334
+      z: 2
+  mascot:
+    type: image
+    source: /rs/mascot-help.png
+    width: 91.8
+    height: 122.4
+    offset:
+      x: -94.047
+      y: -34.503
+      z: -5.0
+  tab0-face:
+    type: rectangle
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -54.4
+      z: -4
+    opacity: 225
+  tab0-edge:
+    type: frame
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -54.4
+      z: -3.8
+  tab0-icon:
+    type: item
+    material: minecraft:player_head
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -54.4
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab0-name:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5状态'
+    size: 3.953
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -56.415
+      z: 2
+  tab1-face:
+    type: rectangle
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -36.55
+      z: -4
+    opacity: 225
+  tab1-edge:
+    type: frame
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -36.55
+      z: -3.8
+  tab1-icon:
+    type: item
+    material: minecraft:barrier
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -36.55
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab1-name:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5屏蔽'
+    size: 3.953
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -38.565
+      z: 2
+  tab2-face:
+    type: rectangle
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -18.7
+      z: -4
+    opacity: 225
+  tab2-edge:
+    type: frame
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -18.7
+      z: -3.8
+  tab2-icon:
+    type: item
+    material: minecraft:clock
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -18.7
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab2-name:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5最近'
+    size: 3.953
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -20.716
+      z: 2
+  tab3-face:
+    type: rectangle
+    width: 78.2
+    height: 15.3
+    color: '#1E2A36'
+    offset:
+      x: -90.1
+      y: -0.85
+      z: -4
+    opacity: 225
+  tab3-edge:
+    type: frame
+    width: 78.2
+    height: 15.3
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: -90.1
+      y: -0.85
+      z: -3.8
+  tab3-icon:
+    type: item
+    material: minecraft:book
+    context: FIXED
+    offset:
+      x: -119.85
+      y: -0.85
+      z: 1
+    scale:
+      x: 7.65
+      y: 7.65
+      z: 1
+  tab3-name:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5说明'
+    size: 3.953
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: -105.255
+      y: -2.866
+      z: 2
+  footer-hint:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3聊天中心 · 房间'
+    size: 2.933
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: -113.878
+      y: -71.705
+      z: 2
+  friend-bg:
+    type: rectangle
+    width: 34.0
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 76.5
+      y: -70.125
+      z: -5.8
+    opacity: 210
+  friend-edge:
+    type: frame
+    width: 34.0
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 76.5
+      y: -70.125
+      z: -5.7
+  friend-txt:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5好友'
+    size: 2.933
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 76.5
+      y: -71.621
+      z: 2
+  mail-bg:
+    type: rectangle
+    width: 34.0
+    height: 11.05
+    color: '#1E2A36'
+    offset:
+      x: 113.9
+      y: -70.125
+      z: -5.8
+    opacity: 210
+  mail-edge:
+    type: frame
+    width: 34.0
+    height: 11.05
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 113.9
+      y: -70.125
+      z: -5.7
+  mail-txt:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5邮件'
+    size: 2.933
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 113.9
+      y: -71.621
+      z: 2
+  room-head:
+    type: rectangle
+    width: 171.7
+    height: 20.4
+    color: '#1E2A36'
+    offset:
+      x: 46.75
+      y: 48.45
+      z: -4
+    opacity: 200
+  room-head-edge:
+    type: frame
+    width: 171.7
+    height: 20.4
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: 46.75
+      y: 48.45
+      z: -3.8
+  room-peer:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_room_peer%'
+    size: 3.825
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 46.499
+      z: 2
+  room-back-bg:
+    type: rectangle
+    width: 28.9
+    height: 10.2
+    color: '#1E2A36'
+    offset:
+      x: 108.8
+      y: 48.45
+      z: -3.7
+    opacity: 225
+  room-back-edge:
+    type: frame
+    width: 28.9
+    height: 10.2
+    thickness: 0.51
+    color: '#2E3C4C'
+    offset:
+      x: 108.8
+      y: 48.45
+      z: -3.65
+  room-back-txt:
+    type: text
+    font: rsmenu:misans
+    content: '&#8FA0B3返回'
+    size: 2.805
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 108.8
+      y: 47.019
+      z: 2
+  rl1:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_room_1%'
+    size: 2.805
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 32.569
+      z: 2
+  rl2:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_room_2%'
+    size: 2.805
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 23.219
+      z: 2
+  rl3:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_room_3%'
+    size: 2.805
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 13.869
+      z: 2
+  rl4:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_room_4%'
+    size: 2.805
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: 4.519
+      z: 2
+  rl5:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_room_5%'
+    size: 2.805
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: -4.831
+      z: 2
+  rl6:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_room_6%'
+    size: 2.805
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: -14.181
+      z: 2
+  rl7:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_room_7%'
+    size: 2.805
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: -23.531
+      z: 2
+  rl8:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_room_8%'
+    size: 2.805
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: -32.881
+      z: 2
+  rl9:
+    type: text
+    font: rsmenu:misans
+    content: '&#E8EEF5%liuchat_room_9%'
+    size: 2.805
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 46.75
+      y: -42.231
+      z: 2
+  room-in-bg:
+    type: rectangle
+    width: 127.5
+    height: 11.9
+    color: '#121A23'
+    offset:
+      x: 24.65
+      y: -52.7
+      z: -3.9
+    opacity: 235
+  room-in-edge:
+    type: frame
+    width: 127.5
+    height: 11.9
+    thickness: 0.595
+    color: '#2E3C4C'
+    offset:
+      x: 24.65
+      y: -52.7
+      z: -3.85
+  room-in-text:
+    type: text
+    font: rsmenu:misans
+    content: ' '
+    size: 2.805
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 24.65
+      y: -54.131
+      z: 2
+  room-send-face:
+    type: rectangle
+    width: 37.4
+    height: 11.9
+    color: '#16281F'
+    offset:
+      x: 113.05
+      y: -52.7
+      z: -4
+    opacity: 225
+  room-send-edge:
+    type: frame
+    width: 37.4
+    height: 11.9
+    thickness: 0.68
+    color: '#22C55E'
+    offset:
+      x: 113.05
+      y: -52.7
+      z: -3.8
+  room-send-txt:
+    type: text
+    font: rsmenu:misans
+    content: '&#22C55E发送'
+    size: 3.06
+    alignment: center
+    line-width: 340.0
+    offset:
+      x: 113.05
+      y: -54.261
+      z: 2
+backend:
+  close:
+    x: 126.65
+    y: 68.0
+    width: 15.3
+    height: 15.3
+    tooltip:
+    - '&#E8EEF5关闭菜单'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - close
+  tab-status:
+    x: -90.1
+    y: -54.4
+    width: 78.2
+    height: 15.3
+    tooltip:
+    - '&#E8EEF5状态'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat'
+  tab-ignored:
+    x: -90.1
+    y: -36.55
+    width: 78.2
+    height: 15.3
+    tooltip:
+    - '&#E8EEF5屏蔽'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat-ignored'
+  tab-recent:
+    x: -90.1
+    y: -18.7
+    width: 78.2
+    height: 15.3
+    tooltip:
+    - '&#E8EEF5最近'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat-recent'
+  tab-info:
+    x: -90.1
+    y: -0.85
+    width: 78.2
+    height: 15.3
+    tooltip:
+    - '&#E8EEF5说明'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'open: liuchat:chat-info'
+  friend:
+    x: 76.5
+    y: -70.125
+    width: 34.0
+    height: 11.05
+    tooltip:
+    - '&#E8EEF5好友'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'command: friend'
+  mail:
+    x: 113.9
+    y: -70.125
+    width: 34.0
+    height: 11.05
+    tooltip:
+    - '&#E8EEF5邮件'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+    - 'command: mail'
+  room-back:
+    x: 108.8
+    y: 48.45
+    width: 28.9
+    height: 10.2
+    tooltip:
+    - '&#E8EEF5回到状态页'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'
+  room-edit:
+    x: 24.65
+    y: -52.7
+    width: 127.5
+    height: 11.9
+    type: Arcitx
+    text: room-in-text
+    submit: room-send
+    title: 聊天
+    initial: ''
+    max-length: 50
+    display:
+      before: '&#6F7F91点击输入，回车发送'
+      editing: '&#E8EEF5{input}{caret}'
+      draft: '&#E8EEF5{input}'
+      complete: '&#E8EEF5{input}'
+  room-send:
+    x: 113.05
+    y: -52.7
+    width: 37.4
+    height: 11.9
+    tooltip:
+    - '&#E8EEF5发送这条消息'
+    actions:
+    - 'sound: UI_BUTTON_CLICK-0.6-1.1'

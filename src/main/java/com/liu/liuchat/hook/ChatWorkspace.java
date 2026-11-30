@@ -25,6 +25,14 @@ public interface ChatWorkspace {
     /** 配置重载：按磁盘上可能被改过的定义重建菜单；默认什么也不做。 */
     default void reload() { }
 
+    /**
+     * 打开某人的聊天房间（沉浸聊天）。
+     *
+     * @param peer 私聊对象名；{@code null}/空/{@code world} 表示公共世界频道
+     * @return true = 已交给界面插件
+     */
+    default boolean openRoom(Player player, String peer) { return false; }
+
     /** 界面需要的数据来源；全部由 LiuChat 自己的服务提供，界面插件不碰业务数据。 */
     interface Deps {
         /** 聊天昵称（未设置时为原名）。 */
@@ -53,5 +61,14 @@ public interface ChatWorkspace {
 
         /** 取语言项原文并替换占位符（用于 ArcMenu 输入框标题）。 */
         String rawMessage(String key, String placeholderKey, String placeholderValue);
+
+        /** 沉浸聊天的房间状态与逐行排版；ArcMenu 不可用时为 null。 */
+        default com.liu.liuchat.service.ChatRooms rooms() { return null; }
+
+        /** 在公共频道说一句话（会走完整聊天管线：禁言/冷却/跨服/审计）。 */
+        default void say(Player player, String text) { }
+
+        /** 发一条私聊（走 /tell 的同一条路径）。 */
+        default void tell(Player player, String peer, String text) { }
     }
 }

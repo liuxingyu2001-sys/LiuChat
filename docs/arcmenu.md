@@ -388,3 +388,46 @@ backend:
 - 前端节点 id 与后端区域 id **全局唯一**。
 - PAPI 变量可用于 `content`、`tooltip`、`condition`、`command:`。
 - 注册的菜单不会出现在 `/arcmenu list`（那里只列文件菜单），但 `open` 可正常打开。
+
+---
+
+## 10. 0.9.9：点聊天消息直接进 ArcMenu 房间（沉浸聊天）
+
+### 10.1 目标
+
+点游戏里的聊天消息（公屏或私聊）→ 立刻打开 ArcMenu → **在菜单里**看历史、输入、发送，
+不需要回到原版聊天框。原来的做法是 `clickSuggest: /tell <玩家> `（只把命令填进聊天框），
+0.9.9 起改成 `click: /liuc chat <玩家>`。
+
+### 10.2 实现
+
+| 层 | 改动 |
+|---|---|
+| chat.yml | `chat.default.format.msg` 与 `private.{to,from}.format.*` 的 `click` 改成 `/liuc chat <对象>` |
+| 新命令 | `/liuc chat [玩家\|world]` → `ChatWorkspace.openRoom`，不填参数就是公共世界频道 |
+| 房间页 | `liuchat:chat-room`（第 5 页）：9 行历史 + 底部 Arcitx 原生输入框 + 发送 + 返回 |
+| 历史 | `ChatHistory`（内存环形缓冲，每房间 300 条）：公共聊天在 `ChatService.broadcast` 记，私聊在 `TellService.privateMessage` 双方各记一条 |
+| 排版 | `ChatRooms` 把每行按等宽补空格推到固定宽度：别人的靠左、自己的靠右（ArcMenu 4.0.5 的 `alignment: left` 实测不生效，只能靠补空格模拟） |
+| 变量 | `%liuchat_room_peer%`、`%liuchat_room_1..9%` |
+| 刷新 | 每秒比对房间版本号，有新消息就对打开着房间页的玩家 `api.refresh(player)` |
+
+### 10.3 实测约束
+
+- **点击 `run_command` 不会关聊天栏**（1.21 起只发命令、界面留着），菜单会叠在聊天栏后面。
+  服务端没有「关当前界面」的包，所以 `/liuc chat` 会先延迟 4 tick，再用
+  「开一个空背包 + 立刻关闭」逼客户端退出聊天栏，然后才开菜单（两个屏幕包同一 tick 发出，
+  客户端同一帧处理完，看不到背包）。
+- **Arcitx 输入上限 50 个 UTF-16 字符**（ArcMenu 校验：`Must be between 1 and 50 UTF-16 units,
+  matching the native anvil input`）。更长的内容仍要走原版聊天框。
+- `submit:` **必须指向另一个区域**（`Edit and submit regions must have different IDs`），
+  所以输入框是 `room-edit`、发送按钮是 `room-send`，提交值由 `room-send` 的区域处理器用
+  `ArcMenuRegionContext.getInputValue()` 取，取不到时回退读 `meta: input-room-edit`。
+- `api.refresh(player, id)` 的第二个参数是**节点 id**，不是菜单 id；整页刷新要用 `refresh(player)`。
+- 历史只在内存里，重启清空（与决策「先内存」一致）。
+
+### 10.4 验证
+
+- 5 页菜单在生产服上通过 ArcMenu 校验并注册（`已注册 ArcMenu 聊天菜单 5 页`）。
+- `mvn -o test`：363 个测试通过（新增房间页 Arcitx 绑定测试、`/liuc chat` 帮助项）。
+- 待游戏内验收：点消息进房间、输入回车发送、对方收到、双方历史刷新。
+

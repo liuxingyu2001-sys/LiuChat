@@ -45,6 +45,13 @@ public final class LiuChatExpansion extends PlaceholderExpansion {
     private com.liu.liuchat.api.ChannelApi channels;
     public void setChannels(com.liu.liuchat.api.ChannelApi channels) { this.channels = channels; }
 
+    /** 沉浸聊天的房间状态；ArcMenu 菜单未启用时为 null。 */
+    private com.liu.liuchat.service.ChatRooms rooms;
+    public void setRooms(com.liu.liuchat.service.ChatRooms rooms) { this.rooms = rooms; }
+
+    /** 菜单里 {@code %liuchat_room_N%} 的行数（与 ArcMenu 房间页的行节点数一致）。 */
+    public static final int ROOM_LINES = 9;
+
     private final ConfigManager config;
     private final MuteService muteService;
     private final PlayerProfileService profiles;
@@ -125,8 +132,33 @@ public final class LiuChatExpansion extends PlaceholderExpansion {
             case "cooldown" -> chatListener == null ? "0"
                     : String.valueOf(chatListener.cooldownLeft(player, System.currentTimeMillis()));
             case "ai" -> String.valueOf(config.aiAssistantEnabled());
-            default -> indexedIgnore(player, key);
+            default -> {
+                String line = roomLine(player, key);
+                yield line != null ? line : indexedIgnore(player, key);
+            }
         };
+    }
+
+    /**
+     * {@code %liuchat_room_peer%} 与 {@code %liuchat_room_1%}~{@code %liuchat_room_9%}：
+     * 沉浸聊天房间的标题与逐行内容；1 是最上面一行。没有房间或行数不够时返回空串。
+     */
+    private String roomLine(Player player, String key) {
+        if (rooms == null || !key.startsWith("room_")) return null;
+        String rest = key.substring("room_".length());
+        if (rest.equals("peer") || rest.equals("title")) {
+            String label = rooms.label(player.getUniqueId());
+            return label == null || label.isBlank() ? "-" : label;
+        }
+        int index;
+        try {
+            index = Integer.parseInt(rest);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        if (index < 1 || index > ROOM_LINES) return null;
+        List<String> lines = rooms.lines(player.getUniqueId(), ROOM_LINES, player.getName());
+        return index <= lines.size() ? lines.get(index - 1) : "";
     }
 
     /**

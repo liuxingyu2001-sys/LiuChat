@@ -38,6 +38,9 @@ class ArcMenuMenuTest {
             "ignore_count", "ignore_1", "ignore_2", "ignore_3", "ignore_4",
             "ignore_5", "ignore_6", "ignore_7", "ignore_8",
             "recent_contact", "horn_balance", "cooldown", "ai",
+            "room_peer", "room_title",
+            "room_1", "room_2", "room_3", "room_4", "room_5",
+            "room_6", "room_7", "room_8", "room_9",
             "channel", "channel_id", "channel_name", "channel_scope", "channel_count",
             "channel_subscriptions", "channel_can_send");
 
@@ -74,9 +77,27 @@ class ArcMenuMenuTest {
     }
 
     @Test
-    void hasFourPagesWithExpectedIds() throws Exception {
+    void hasFivePagesWithExpectedIds() throws Exception {
         List<String> ids = documents().stream().map(doc -> doc.getString("id")).toList();
-        assertEquals(List.of("chat", "chat-ignored", "chat-recent", "chat-info"), ids);
+        assertEquals(List.of("chat", "chat-ignored", "chat-recent", "chat-info", "chat-room"), ids);
+    }
+
+    @Test
+    void roomPageBindsAnInlineInput() throws Exception {
+        YamlConfiguration room = documents().get(4);
+        ConfigurationSection backend = room.getConfigurationSection("backend");
+        assertNotNull(backend);
+        assertEquals("liuchat:chat-room", "liuchat:" + room.getString("id"));
+        // 输入框是 room-edit，提交目标必须是另一个区域（ArcMenu 不允许 edit 与 submit 同 id）
+        ConfigurationSection edit = backend.getConfigurationSection("room-edit");
+        assertNotNull(edit, "房间页缺少 room-edit 输入框");
+        assertEquals("Arcitx", edit.getString("type"));
+        assertEquals("room-send", edit.getString("submit"));
+        assertNotNull(backend.getConfigurationSection("room-send"), "缺少发送区域 room-send");
+        String text = edit.getString("text");
+        assertNotNull(text, "Arcitx 必须绑定一个前端 text 节点");
+        assertNotNull(room.getConfigurationSection("frontend").getConfigurationSection(text),
+                "Arcitx 绑定的 text 节点不存在: " + text);
     }
 
     @Test
@@ -133,7 +154,8 @@ class ArcMenuMenuTest {
                     assertTrue(ArcMenuChatMenu.STATUS_ID.equals(target)
                                     || ArcMenuChatMenu.IGNORED_ID.equals(target)
                                     || ArcMenuChatMenu.RECENT_ID.equals(target)
-                                    || ArcMenuChatMenu.INFO_ID.equals(target),
+                                    || ArcMenuChatMenu.INFO_ID.equals(target)
+                                    || ArcMenuChatMenu.ROOM_ID.equals(target),
                             "菜单里跳转到未知页面: " + target);
                 }
             }

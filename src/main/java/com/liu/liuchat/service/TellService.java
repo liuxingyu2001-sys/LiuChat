@@ -41,6 +41,11 @@ public final class TellService {
         this.items = items;
     }
     public void setChatLogService(ChatLogService logs) { this.logs = logs; }
+
+    /** 沉浸聊天用的短期私聊记录；未启用 ArcMenu 菜单时保持为 null。 */
+    private ChatHistory history;
+
+    public void setChatHistory(ChatHistory history) { this.history = history; }
     public void setConfig(com.liu.liuchat.config.ConfigManager config) { this.config = config; }
     private final RecentTellContacts recentContacts = new RecentTellContacts();
     private final PendingRequests<Boolean> pending;
@@ -221,6 +226,12 @@ public final class TellService {
     private void privateMessage(Player recipient, boolean outgoing, String server, String senderName, String uuid,
                                 String world, String targetName, Player sender, String message,
                                 String itemId, String placeholders, String nick) {
+        // 双方各记一条：房间键是两个名字的规范化组合，own 表示这一侧是发送方
+        if (history != null && recipient != null) {
+            history.record(ChatHistory.tellRoom(senderName, recipient.getName()),
+                    new ChatHistory.Line(System.currentTimeMillis(), senderName == null ? "?" : senderName,
+                            ChatHistory.plain(message), outgoing));
+        }
         if (presentation == null || !presentation.privateEnabled()) {
             messages.send(recipient, outgoing ? "tell.to-tell" : "tell.from", "${player}",
                     outgoing ? targetName : senderName, "${message}", message);
