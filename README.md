@@ -35,6 +35,7 @@ Paper / Leaf / Folia 1.21+ 聊天插件（Java 21）。好友/邮件界面内置
 | [跨服](docs/cross-server.md) | 跨服私聊链路、Velocity 兼容性、部署清单 |
 | [插件 API](docs/api.md) | 公告/私密投递、`FriendApi`、`MailApi` |
 | [架构](docs/architecture.md) | 包结构与关键设计 |
+| [ArcMenu 接入](docs/arcmenu.md) | 4 页聊天菜单的注册/区域/输入框约定、Phase 0 实测结论与限制 |
 | [路线图](docs/roadmap.md) | 开发计划 |
 | [端到端验收](docs/e2e-acceptance.md) | 实际代理、双后端、客户端验收矩阵与发布门禁 |
 
