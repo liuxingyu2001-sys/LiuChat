@@ -4,7 +4,7 @@
 
   <groupId>com.liuxingyu</groupId>
   <artifactId>LiuChat</artifactId>
-  <version>0.9.7</version>
+  <version>0.9.8</version>
   <packaging>jar</packaging>
 
   <name>LiuChat</name>
@@ -79,12 +79,12 @@
       <version>beta.38</version>
       <scope>compile</scope>
     </dependency>
-    <!-- 可选接入：ArcMenu 聊天工作区（api 模块 jar 随仓库提交在 libs/repo，MIT，同 SoulSpace 做法）；
-         运行期缺 ArcMenu 或 ProtocolLib、或在 Folia 上则不注册 -->
+    <!-- 可选接入：ArcMenu 聊天菜单（api jar 从 ArcMenu 4.0.5 提取后随仓库提交在 libs/repo）；
+         运行期未安装 ArcMenu 或缺少 REGISTERED_MENUS 能力则不注册 -->
     <dependency>
       <groupId>com.fentai</groupId>
       <artifactId>arcmenu-api</artifactId>
-      <version>0.1.0-SNAPSHOT</version>
+      <version>4.0.5</version>
       <scope>provided</scope>
     </dependency>
     <!-- arcmenu-api 是 Kotlin 编译的，仅编译期需要；不打进 jar，运行期由 ArcMenu 提供 -->

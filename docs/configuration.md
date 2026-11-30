@@ -121,13 +121,32 @@ chat-log:
 
 菜单需要 DialogMenu 的配套资源包才能看到完整控件样式；菜单文件可以自由编辑，删掉后会自动重新补一份默认的。相关变量见 [功能一览](features.md) 的 PAPI 变量行。
 
-## ArcMenu 聊天工作区
+## ArcMenu 聊天菜单
 
-未装 DialogMenu 时，`/liuc menu` 会尝试打开 ArcMenu 应用 `liuchat:chat`；ArcMenu 的 YAML 菜单也能用 `open-app: liuchat:chat` 反向跳进来。界面是一行一个 TextDisplay 的三页工作区：**状态**（昵称、禁言、发言冷却、喇叭余额）、**屏蔽列表**（选中即执行 `/liuc unignore`）、**最近联系人**（提示用 `/r` 回复），顶部三行导航切换页面，末行关闭；鼠标模式支持滚轮选中、右键触发。
+未装 DialogMenu 时，`/liuc menu [页面]` 会打开 ArcMenu 菜单 `liuchat:chat`。菜单由 LiuChat 启动时
+通过 ArcMenu 的 `REGISTERED_MENUS` API 注册（不往 `plugins/ArcMenu/menus/` 写文件，也不会覆盖服主皮肤），
+共四页：**状态**（昵称、频道、禁言、冷却、喇叭余额、屏蔽数、最近私聊、AI 开关）、**屏蔽列表**
+（最多 8 行，点击条目即取消屏蔽）、**最近联系人**（显示最近私聊对象，可直接回复）、**说明**（命令速查）。
+底部固定四个动作：回复 / 忽略 / 频道 / AI，点击后弹出 ArcMenu 输入框，确认后分别执行
+`/r`、`/ignore`、`/liuc channel`、`/liuc ask`；好友、邮件按钮执行 `/friend`、`/mail`。
+`/liuc menu` 的页面参数支持 `status|ignored|recent|info`（及其中文别名）。
 
-启用条件：**ArcMenu 与 ProtocolLib 都已安装，且不是 Folia**。ArcMenu 使用 Bukkit 调度器与摄像机控制，其规划书明确「暂不承诺 Folia」，所以 LiuChat 在 Folia 上直接不注册，`/liuc menu` 退回 DialogMenu 或提示不可用。界面里的数据全部来自 LiuChat 自己的服务（与 `/liuc ignorelist`、`/r` 同一份状态），不新增存储、不改业务规则；实体、返回栈与清理由 ArcMenu 会话托管。
+启用条件：**装了 ArcMenu 4.0.x（API 提供 `REGISTERED_MENUS`）**。ArcMenu 4.0.5 起自带
+`folia-supported: true` 且不再依赖 ProtocolLib，因此 Paper / Leaf / Folia 都可用。
+运行期未安装 ArcMenu 时不会加载任何相关类（`ArcMenuBridge` 不含 API 类型引用，实现类延迟加载），
+启动日志会打印未启用的原因。
 
-编译期依赖 `com.fentai:arcmenu-api`（MIT），jar 随仓库提交在 `libs/repo`，与 SoulSpace-api 同一做法；运行期未安装 ArcMenu 时不会加载任何相关类（`ArcMenuBridge` 不含 API 类型引用，实现类延迟加载）。ArcMenu 当前是 0.1.0-SNAPSHOT 预览版，其 API 与配置格式仍可能调整，升级时需一并核对 `hook/ArcMenuWorkspace.java`。
+界面文本全部走 PAPI 变量（`%liuchat_*%`），需要 PlaceholderAPI。首次启用时会把内置菜单写到
+`plugins/LiuChat/arcmenu/liuchat-chat.yml`（**已存在不覆盖**，四页以 `---` 分隔），改颜色/尺寸/文案改这个文件即可，
+改完 `/liuc reload` 会重建菜单；新定义校验不通过时自动回退到上一次可用的定义，不会把菜单弄丢。
+菜单 id 固定为 `liuchat:chat`、`liuchat:chat-ignored`、`liuchat:chat-recent`、`liuchat:chat-info`，
+页面里的 `backend` 区域 id（`tab-*`、`act-*`、`ignore-1..8`）由 LiuChat 接管，改名需同步改代码。
+业务规则不复制：所有动作都调 LiuChat 已有命令，权限、审核、跨服链路保持原样；
+不新增存储，屏蔽/最近联系人来自本服会话状态，切换子服后重新打开菜单即可。
+
+编译期依赖 `com.fentai:arcmenu-api`（从 ArcMenu 4.0.5 提取，jar 与 pom 随仓库提交在 `libs/repo`，
+与 SoulSpace-api 同一做法）；升级 ArcMenu 时先核对 `hook/ArcMenuChatMenu.java` 与内置
+`arcmenu/liuchat-chat.yml` 的契约测试（`ArcMenuMenuTest`）。
 
 ## 私聊格式
 

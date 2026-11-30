@@ -19,8 +19,11 @@ public interface ChatWorkspace {
      */
     boolean open(Player player, List<String> arguments);
 
-    /** 注销应用并释放资源（插件停用时调用）。 */
+    /** 注销菜单与处理器并释放资源（插件停用时调用）。 */
     void close();
+
+    /** 配置重载：按磁盘上可能被改过的定义重建菜单；默认什么也不做。 */
+    default void reload() { }
 
     /** 界面需要的数据来源；全部由 LiuChat 自己的服务提供，界面插件不碰业务数据。 */
     interface Deps {
@@ -44,5 +47,11 @@ public interface ChatWorkspace {
 
         /** 最近一次成功私聊的对象，没有则返回 null。 */
         String recentContact(Player player);
+
+        /** 发送一条语言项消息（带前缀，Folia 安全）。 */
+        void notify(Player player, String key);
+
+        /** 取语言项原文并替换占位符（用于 ArcMenu 输入框标题）。 */
+        String rawMessage(String key, String placeholderKey, String placeholderValue);
     }
 }

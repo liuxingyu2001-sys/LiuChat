@@ -28,7 +28,7 @@ com.liu.liuchat
 ├── api/                    ChannelApi / FriendApi / MailApi + 可取消事件
 ├── config/                 ConfigManager / MessageManager
 ├── model/MuteData          数据记录
-├── hook/                   PapiHook / DialogMenuBridge / ArcMenuBridge / ChatWorkspace（可选插件类隔离）
+├── hook/                   PapiHook / DialogMenuBridge / ArcMenuBridge / ArcMenuChatMenu / ChatWorkspace（可选插件类隔离）
 │   └── qq/                 QQ 官方机器人 WebSocket 桥接（qq.yml；ZERO 第三方依赖）
 └── util/
     ├── TextUtil            颜色 / 时长解析 / 相似度
@@ -58,7 +58,7 @@ com.liu.liuchat
   `Schedulers.runFor` / `forEachPlayer`，投递到该实体所在的区域线程；聊天事件等任意线程
   回调统一经兼容层回到区域线程。运行环境由 `Schedulers.isFolia()` 自动探测，Paper 上
   仍走原生 Bukkit 调度器，行为不变
-- **界面**：`/liuc menu` 优先打开 DialogMenu 内置菜单，其次 ArcMenu 聊天工作区（`liuchat:chat`，需 ProtocolLib），都未安装则提示；三者均为软依赖
+- **界面**：`/liuc menu` 优先打开 DialogMenu 内置菜单，其次 ArcMenu 聊天菜单（`liuchat:chat`，需 ArcMenu 4.0.x 的 `REGISTERED_MENUS`），都未安装则提示；三者均为软依赖
 - **好友/邮件**：关系/请求/邮件写入统一存储（SQLite/MySQL），服务用独立守护线程执行数据库与通知，
   事件统一切回全局线程；邮件附件用 Paper 二进制 ItemStack + Base64，领取时检查背包并回到玩家区域线程
 - **QQ 官方机器人**：`hook/qq` 使用 JDK 自带 `HttpClient` / `WebSocket`，WebSocket、心跳、token 与发送都在独立守护线程；

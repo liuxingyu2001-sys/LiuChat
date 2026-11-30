@@ -20,7 +20,7 @@
 /liuc audit <1-24>                 审查最近 N 小时聊天  权限: liuchat.audit
 /liuc dialog ai                    AI 聊天助手 Dialog
 /liuc dialog chatcolor              聊天颜色与渐变 Dialog
-/liuc menu [页面]                   打开聊天菜单界面（DialogMenu，或 ArcMenu 工作区）
+/liuc menu [页面]                   打开聊天菜单界面（DialogMenu，或 ArcMenu 聊天菜单）
 /friend（别名 /好友）              打开好友界面（列表/请求/添加）  权限: liuchat.friend
 /friend tp <好友名>                 直接传送到好友身边（同服落地/跨服走 HuskHomes）  权限: liuchat.friend + liuchat.friend.teleport
 /mail（别名 /邮件）                打开邮箱界面（阅读/领取/写邮件）  权限: liuchat.mail / liuchat.mail.attach
@@ -35,7 +35,7 @@
 `/liuc menu` 依次尝试两个界面：
 
 1. **DialogMenu**：内置菜单 `liuchat` —— 首次启用（或 `/liuc reload`、再次执行本命令）时把 `dialogmenu/liuchat.yml` 复制到 `plugins/DialogMenu/menus/liuchat.yml`，**只在缺失时写入，不覆盖你改过的菜单**；按钮只是执行本表中的命令，权限仍由 LiuChat 校验，tab 补全可选页 ID（`chat`、`help`）。
-2. **ArcMenu 聊天工作区**：未装 DialogMenu 时，若 ArcMenu + ProtocolLib 都在且非 Folia，则打开 `liuchat:chat` 应用（状态 / 屏蔽列表 / 最近联系人，滚轮选中、右键触发）。ArcMenu 的 YAML 菜单也可用 `open-app: liuchat:chat` 反向跳进来。
+2. **ArcMenu 聊天菜单**：未装 DialogMenu 且装了 ArcMenu 4.0.x 时，打开 LiuChat 注册的菜单 `liuchat:chat`（四页：状态 / 屏蔽 / 最近 / 说明，另有 `liuchat:chat-ignored`、`liuchat:chat-recent`、`liuchat:chat-info`）。页面参数支持 `status|ignored|recent|info`；ArcMenu 菜单里也可以用 `open: liuchat:chat` 跳到聊天入口。
 
 两者都没有时提示 `menu.unavailable`。
 

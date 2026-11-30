@@ -14,7 +14,6 @@ softdepend:
   - CustomNameplates
   - DialogMenu
   - ArcMenu
-  - ProtocolLib
   - Citizens
   - CMI
   - SoulSpace

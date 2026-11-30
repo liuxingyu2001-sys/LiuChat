@@ -1,5 +1,6 @@
 package com.liu.liuchat.hook;
 
+import com.liu.liuchat.config.MessageManager;
 import com.liu.liuchat.listener.ChatListener;
 import com.liu.liuchat.model.MuteData;
 import com.liu.liuchat.service.IgnoreService;
@@ -27,16 +28,19 @@ public final class LiuChatWorkspaceDeps implements ChatWorkspace.Deps {
     private final TellService tells;
     private final Database database;
     private final ChatListener chatListener;
+    private final MessageManager messages;
 
     public LiuChatWorkspaceDeps(MuteService muteService,
                          PlayerProfileService profiles, IgnoreService ignores,
-                         TellService tells, Database database, ChatListener chatListener) {
+                         TellService tells, Database database, ChatListener chatListener,
+                         MessageManager messages) {
         this.muteService = muteService;
         this.profiles = profiles;
         this.ignores = ignores;
         this.tells = tells;
         this.database = database;
         this.chatListener = chatListener;
+        this.messages = messages;
     }
 
     @Override
@@ -72,6 +76,19 @@ public final class LiuChatWorkspaceDeps implements ChatWorkspace.Deps {
     @Override
     public boolean unignore(Player player, String name) {
         return ignores != null && ignores.remove(player, name);
+    }
+
+    @Override
+    public void notify(Player player, String key) {
+        messages.send(player, key);
+    }
+
+    @Override
+    public String rawMessage(String key, String placeholderKey, String placeholderValue) {
+        if (placeholderKey == null || placeholderValue == null) {
+            return messages.getRaw(key);
+        }
+        return messages.get(key, placeholderKey, placeholderValue);
     }
 
     @Override

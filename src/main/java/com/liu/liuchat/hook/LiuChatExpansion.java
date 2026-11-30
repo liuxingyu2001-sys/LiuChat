@@ -12,6 +12,7 @@ import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -28,6 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>%liuchat_muted_time% —— 禁言剩余时长（永久/空）</li>
  *   <li>%liuchat_muted_reason% —— 禁言原因（未禁言为空）</li>
  *   <li>%liuchat_ignore_count% —— 屏蔽的玩家数</li>
+ *   <li>%liuchat_ignore_1%%liuchat_ignore_8% —— 按屏蔽顺序取第 N 个名字（空位为 -）</li>
  *   <li>%liuchat_recent_contact% —— 最近一次成功私聊的对象（没有则 -）</li>
  *   <li>%liuchat_horn_balance% —— 喇叭余额（读库带 5 秒缓存，不可用为 -）</li>
  *   <li>%liuchat_cooldown% —— 剩余发言冷却秒数（0 = 可发言）</li>
@@ -54,6 +56,8 @@ public final class LiuChatExpansion extends PlaceholderExpansion {
     /** 喇叭余额缓存：uuid -> [到期毫秒, 余额]。 */
     private final Map<String, long[]> hornCache = new ConcurrentHashMap<>();
     private static final long HORN_TTL_MILLIS = 5_000L;
+    /** {@code %liuchat_ignore_N%} 支持的最大下标，与 ArcMenu 内置菜单的 ignore-1..8 对齐。 */
+    public static final int INDEXED_IGNORE_LIMIT = 8;
 
     public LiuChatExpansion(ConfigManager config, MuteService muteService,
                             PlayerProfileService profiles, IgnoreService ignores,
@@ -121,8 +125,27 @@ public final class LiuChatExpansion extends PlaceholderExpansion {
             case "cooldown" -> chatListener == null ? "0"
                     : String.valueOf(chatListener.cooldownLeft(player, System.currentTimeMillis()));
             case "ai" -> String.valueOf(config.aiAssistantEnabled());
-            default -> null;
+            default -> indexedIgnore(player, key);
         };
+    }
+
+    /**
+     * {@code %liuchat_ignore_1%} ~ {@code %liuchat_ignore_N%}：按屏蔽顺序取第 N 个名字。
+     * ArcMenu 菜单需要「一行一个可点击条目」，而 PAPI 没有列表迭代，所以按固定下标暴露；
+     * 空位返回 "-"，与其它变量一致。
+     */
+    private String indexedIgnore(Player player, String key) {
+        if (!key.startsWith("ignore_")) return null;
+        if (ignores == null) return "-";
+        int index;
+        try {
+            index = Integer.parseInt(key.substring("ignore_".length()));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        if (index < 1 || index > INDEXED_IGNORE_LIMIT) return null;
+        List<String> names = ignores.names(player);
+        return index <= names.size() ? names.get(index - 1) : "-";
     }
 
     static String nick(String stored, String playerName) {

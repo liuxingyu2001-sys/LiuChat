@@ -97,7 +97,7 @@ public final class LiuChat extends JavaPlugin {
     private java.nio.file.Path skillsRoot;
     /** QQ 官方机器人 WebSocket 桥接（qq.yml 未启用时为 null 或未连接） */
     private com.liu.liuchat.hook.qq.QqBotHook qqBot;
-    /** ArcMenu 聊天工作区（软依赖）；未安装、无 ProtocolLib 或 Folia 上为 null */
+    /** ArcMenu 聊天菜单（软依赖）；未安装或 API 过旧时为 null */
     private ChatWorkspace chatWorkspace;
 
     public java.nio.file.Path getSkillsRoot() {
@@ -127,6 +127,14 @@ public final class LiuChat extends JavaPlugin {
         // QQ 机器人：只改格式/目标不断线，凭证或网关变化才重建 WebSocket
         if (qqBot != null) qqBot.reload();
         reminders.reload();
+        // 内置 ArcMenu 菜单可以从 plugins/LiuChat/arcmenu/liuchat-chat.yml 覆盖，reload 时一并重建
+        if (chatWorkspace != null) {
+            try {
+                chatWorkspace.reload();
+            } catch (Throwable t) {
+                getLogger().log(java.util.logging.Level.WARNING, "ArcMenu 聊天菜单重建失败", t);
+            }
+        }
         sharedConfig.watch(configManager.autoReloadConfig(), this::reloadChatConfiguration);
     }
 
@@ -330,17 +338,19 @@ public final class LiuChat extends JavaPlugin {
             getLogger().log(java.util.logging.Level.WARNING, "QQ 机器人初始化失败，本次启动跳过", e);
         }
 
-        // 6. ArcMenu 聊天工作区（软依赖；未安装 / 缺 ProtocolLib / Folia 上直接不注册）
-        if (ArcMenuBridge.available()) {
+        // 6. ArcMenu 聊天菜单（软依赖；未安装或 API 版本过旧时跳过，不影响聊天本体）
+        String arcMenuReason = ArcMenuBridge.unavailableReason();
+        if (arcMenuReason == null) {
             try {
-                chatWorkspace = ArcMenuBridge.register(this,
-                        new LiuChatWorkspaceDeps(muteService, profiles, ignores, tellService, database, chatListener));
+                chatWorkspace = ArcMenuBridge.register(this, new LiuChatWorkspaceDeps(
+                        muteService, profiles, ignores, tellService, database, chatListener, messageManager));
                 menuCommand.setWorkspace(chatWorkspace);
-                getLogger().info("已注册 ArcMenu 聊天工作区 liuchat:chat（/liuc menu 打开）");
             } catch (Throwable t) {
                 chatWorkspace = null;
-                getLogger().log(java.util.logging.Level.WARNING, "ArcMenu 聊天工作区注册失败", t);
+                getLogger().log(java.util.logging.Level.WARNING, "ArcMenu 聊天菜单注册失败", t);
             }
+        } else {
+            getLogger().info("未启用 ArcMenu 聊天菜单：" + arcMenuReason);
         }
 
         // 6. 定时与数据库对账（跨服共享禁言的同步入口）
