@@ -23,7 +23,8 @@
   </properties>
 
   <repositories>
-    <!-- 本地 file 仓库：SoulSpace-api 不发布到任何公共仓库，jar 随仓库一起提交在 libs/repo（CI 才能解析） -->
+    <!-- 本地 file 仓库：LiuLib、ArcMenu-api、SoulSpace-api 都不发布到公共仓库，
+         jar 随仓库一起提交在 libs/repo（CI 才能解析；改版本时同步 vendor 对应 artifact） -->
     <repository>
       <id>liuchat-local</id>
       <url>file://${project.basedir}/libs/repo</url>

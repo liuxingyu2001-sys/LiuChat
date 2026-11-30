@@ -47,6 +47,8 @@ mvn clean package
 
 CI（`.github/workflows/maven.yml`）在 push / pull request 时以 Java 21 执行 `mvn -B clean verify`（编译、单元测试、打包）。
 
+公共仓库取不到的构建期依赖（LiuLib、ArcMenu-api、SoulSpace-api）已连同 jar/pom 按 Maven 目录结构提交在 `libs/repo`，并在 `pom.xml` 里注册为本地 file 仓库。因此**不需要先手动安装 LiuLib**，干净环境与 CI 直接 `mvn clean package` 就能解析；升级这些依赖的版本时，记得把对应 artifact 一起 vendor 进 `libs/repo`。
+
 ## 开源协议
 
 LiuChat 使用 [MIT License](LICENSE) 发布。你可以自由使用、复制、修改和分发本项目，但必须保留版权声明和许可证文本。Paper、Leaf、Adventure、SQLite JDBC、MySQL Connector/J、PlaceholderAPI 以及服务器中安装的其他可选插件均按各自项目的许可证提供，不因 LiuChat 使用 MIT License 而改变其许可证。
