@@ -70,7 +70,7 @@ private:
       player:
         text: '&e${head} ${nick} &7-> &f你&8: '
         hover:
-          - '&7点击在菜单里回复 ${player}'
+          - '&7点击回复 ${player}'
         click: '/liuc chat ${player}'
       msg:
         text: '&f${message}'
@@ -90,7 +90,7 @@ chat:
       msg:
         text: '&f${message}'
         hover:
-          - '&7点击在 ArcMenu 里和 ${player} 聊天'
+          - '&7点击和 ${player} 聊天'
         click: '/liuc chat ${player}'
 # image.type: background | nameplate，image.id: CustomNameplates 图片 ID（需安装插件和资源包）。
 # 仅支持不含 ${message}、${head} 的独立节点；插件/ID 不可用时原样显示节点文本。
@@ -99,4 +99,6 @@ chat:
 # 如需头像，请放在单独节点。
 # click 以 / 开头时点击执行；非 / 开头时点击复制；
 # clickSuggest 点击填入聊天框；url 点击打开链接。
+# 上面的 click: '/liuc chat <玩家>' 是 ArcMenu 沉浸聊天房间的入口；没装 ArcMenu 时
+# 会自动降级成点击填入 /liuc tell <玩家> ，点一下名字就能直接打字回复，不会弹“菜单不可用”。
 # 不要在可执行命令中插入玩家消息 ${message}。

@@ -134,7 +134,9 @@ chat-log:
 启用条件：**装了 ArcMenu 4.0.x（API 提供 `REGISTERED_MENUS`）**。ArcMenu 4.0.5 起自带
 `folia-supported: true` 且不再依赖 ProtocolLib，因此 Paper / Leaf / Folia 都可用。
 运行期未安装 ArcMenu 时不会加载任何相关类（`ArcMenuBridge` 不含 API 类型引用，实现类延迟加载），
-启动日志会打印未启用的原因。
+启动日志会打印未启用的原因。此时聊天里点击玩家名（`chat.yml` 的 `click: '/liuc chat <玩家>'`）
+会自动降级成把 `/liuc tell <玩家> ` 填进聊天框，点一下就能直接打字回复；手敲 `/liuc chat <玩家>`
+则提示可照抄的私聊命令（`menu.chat-fallback`）。
 
 界面文本全部走 PAPI 变量（`%liuchat_*%`），需要 PlaceholderAPI。首次启用时会把内置菜单写到
 `plugins/LiuChat/arcmenu/liuchat-chat.yml`（**已存在不覆盖**，四页以 `---` 分隔），改颜色/尺寸/文案改这个文件即可，

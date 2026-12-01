@@ -32,6 +32,7 @@ help.chat.desc: "&7在 ArcMenu 里聊天（点聊天消息也会进来） &e[玩
 dialog.disabled: "&cDialog 功能未启用。"
 dialog.usage: "&e用法：/liuc dialog ai 或 /liuc dialog chatcolor"
 menu.unavailable: "&c聊天菜单不可用：未检测到 DialogMenu 或 ArcMenu 插件。"
+menu.chat-fallback: "&e未安装 ArcMenu，没有沉浸聊天房间；请用 &f/liuc tell ${player} <消息>&e 私聊。"
 menu.failed: "&c聊天菜单打开失败：装了 DialogMenu 请执行 &e/dmenu check&c；装了 ArcMenu 请看控制台日志。"
 menu.no-recent: "&c还没有最近私聊对象：先用 &e/msg 玩家 消息&c 发一条。"
 menu.input-reply: "发送给 ${target} 的消息（回车发送，Esc 取消）"

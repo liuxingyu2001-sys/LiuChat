@@ -44,11 +44,17 @@ public final class ChatRoomCommand implements ChatCommand {
     @Override
     public void execute(CommandSender sender, String[] args) {
         Player player = (Player) sender;
+        String peer = args.length == 0 ? "" : String.join(" ", args).strip();
         if (workspace == null) {
-            messages.send(sender, "menu.unavailable");
+            // 没装 ArcMenu 就没有沉浸聊天房间；给一句能直接照抄的私聊提示
+            // （聊天消息上点名字已经自动降级成预填这条命令，见 ChatPresentation#replySuggest）
+            if (peer.isEmpty() || peer.equalsIgnoreCase("world")) {
+                messages.send(sender, "menu.unavailable");
+            } else {
+                messages.send(sender, "menu.chat-fallback", "${player}", peer);
+            }
             return;
         }
-        String peer = args.length == 0 ? "" : String.join(" ", args).strip();
         ChatWorkspace target = workspace;
         com.liu.liuchat.util.Schedulers.runForLater(plugin, player, () -> {
             if (!player.isOnline()) return;

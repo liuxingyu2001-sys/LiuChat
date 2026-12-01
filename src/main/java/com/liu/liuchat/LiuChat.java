@@ -365,6 +365,9 @@ public final class LiuChat extends JavaPlugin {
         } else {
             getLogger().info("未启用 ArcMenu 聊天菜单：" + arcMenuReason);
         }
+        // 没有聊天房间时，聊天格式里的 click: '/liuc chat <玩家>' 降级为预填 /liuc tell <玩家>，
+        // 否则玩家点名字只会收到一句“聊天菜单不可用”。
+        presentation.setChatRoomAvailable(chatWorkspace != null);
 
         // 6. 定时与数据库对账（跨服共享禁言的同步入口）
         int syncInterval = configManager.syncInterval();

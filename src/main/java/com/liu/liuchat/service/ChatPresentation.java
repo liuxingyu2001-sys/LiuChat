@@ -52,6 +52,8 @@ public final class ChatPresentation implements ItemShowcase.SpaceSettings {
     private static final Pattern CHAT_URL = Pattern.compile("(?i)(https?://[^\\s§<>\\\"{}|\\\\^`]+|www\\.[^\\s§<>\\\"{}|\\\\^`]+)");
     private final ThreadLocal<String> displayNick = ThreadLocal.withInitial(() -> "");
     private final ThreadLocal<String> privateTarget = ThreadLocal.withInitial(() -> "");
+    /** ArcMenu 聊天菜单（沉浸聊天房间）是否可用；false 时点名字的点击降级为预填私聊。 */
+    private volatile boolean chatRoomAvailable;
     /** 跨服在线玩家 ID（用于「输入玩家 ID 自动补 @」），由主类注入 */
     private Supplier<Collection<String>> knownNames = List::of;
     /** 同一条消息会逐个玩家渲染，@ 提及的标记结果按消息缓存，避免重复扫描 */
@@ -105,6 +107,17 @@ public final class ChatPresentation implements ItemShowcase.SpaceSettings {
     /** 注入跨服在线玩家名单（与本服在线玩家一起用于自动补 @）。 */
     public void setKnownNames(Supplier<Collection<String>> source) {
         this.knownNames = source == null ? List::of : source;
+    }
+
+    /**
+     * 聊天菜单（ArcMenu 沉浸聊天房间）是否可用。
+     *
+     * <p>不可用时，{@code chat.yml} 里 {@code click: '/liuc chat <玩家>'} 这类「点名字进房间」
+     * 会被降级成预填私聊命令（{@link #replySuggest}），玩家点一下就能直接打字回复，
+     * 而不是点出一个「菜单不可用」的报错。</p>
+     */
+    public void setChatRoomAvailable(boolean available) {
+        this.chatRoomAvailable = available;
     }
 
     /**
@@ -345,7 +358,7 @@ public final class ChatPresentation implements ItemShowcase.SpaceSettings {
                 String click = template(node.getString("click", ""), server, playerName, world, sender);
                 String suggest = template(node.getString("clickSuggest", ""), server, playerName, world, sender);
                 String url = template(node.getString("url", ""), server, playerName, world, sender);
-                ClickEvent action = action(click, suggest, url);
+                ClickEvent action = clickAction(click, suggest, url);
                 HoverEvent hint = hover.isEmpty() ? null : hover(template(hover, server, playerName, world, sender));
                 int position = text.indexOf("${message}");
                 if (position < 0) {
@@ -472,7 +485,7 @@ public final class ChatPresentation implements ItemShowcase.SpaceSettings {
             }
             String text = expand(found.text, groups, server, player, world, sender);
             String hoverText = expand(String.join("\n", found.hover), groups, server, player, world, sender);
-            ClickEvent replacement = action(expand(found.click, groups, server, player, world, sender),
+            ClickEvent replacement = clickAction(expand(found.click, groups, server, player, world, sender),
                     expand(found.suggest, groups, server, player, world, sender),
                     expand(found.url, groups, server, player, world, sender));
             append(line, TextUtil.color(text), hoverText.isEmpty() ? hint : hover(hoverText),
@@ -563,6 +576,39 @@ public final class ChatPresentation implements ItemShowcase.SpaceSettings {
             } catch (java.net.URISyntaxException ignored) { }
         }
         return null;
+    }
+
+    /**
+     * 没有 ArcMenu 聊天菜单时，把「点名字进聊天房间」的点击降级成预填私聊命令。
+     *
+     * <p>{@code click: '/liuc chat <玩家>'} 在没有 ArcMenu 的服上只会回一句“聊天菜单不可用”，
+     * 相当于点名点了没反应；降级成 {@code SUGGEST_COMMAND /liuc tell <玩家> } 后，
+     * 点一下聊天框就带着私聊命令打开，直接打字回车即可回复。
+     * 返回 {@code null} 表示不需要降级（有菜单、不是这个命令，或目标是 world 公共频道）。</p>
+     */
+    static String replySuggest(String click, boolean chatRoomAvailable) {
+        if (chatRoomAvailable || click == null || click.isEmpty()) return null;
+        String target = null;
+        for (String prefix : CHAT_ROOM_CLICK_PREFIXES) {
+            if (click.startsWith(prefix)) {
+                target = click.substring(prefix.length()).trim();
+                break;
+            }
+        }
+        if (target == null || target.isEmpty() || target.indexOf(' ') >= 0) return null;
+        // 公共世界频道不是“回复某人”，没有可预填的对象
+        if (target.equalsIgnoreCase("world")) return null;
+        return "/liuc tell " + target + " ";
+    }
+
+    /** {@code click} 里指向沉浸聊天房间的命令前缀（正式命令与 {@code /liuc} 别名都认）。 */
+    private static final List<String> CHAT_ROOM_CLICK_PREFIXES = List.of("/liuc chat ", "/liuchat chat ");
+
+    /** 点击动作：没装 ArcMenu 时把点名字进房间降级为预填私聊命令，其余维持配置原样。 */
+    private ClickEvent clickAction(String click, String suggest, String url) {
+        String reply = replySuggest(click, chatRoomAvailable);
+        if (reply != null) return new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, reply);
+        return action(click, suggest, url);
     }
 
     private static void append(TextComponent line, String text, HoverEvent hover, ClickEvent click, String uuid) {

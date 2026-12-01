@@ -431,3 +431,17 @@ backend:
 - `mvn -o test`：363 个测试通过（新增房间页 Arcitx 绑定测试、`/liuc chat` 帮助项）。
 - 待游戏内验收：点消息进房间、输入回车发送、对方收到、双方历史刷新。
 
+### 10.5 没装 ArcMenu 时的降级（0.9.10）
+
+`chat.yml` 里的 `click: '/liuc chat <玩家>'` 本身不区分有没有 ArcMenu，所以渲染时要按实际能力改写点击动作：
+
+| 情况 | 点击效果 |
+|---|---|
+| ArcMenu 注册成功（`ChatWorkspace` 可用） | `run_command /liuc chat <玩家>`，打开沉浸聊天房间 |
+| 没装 ArcMenu / 注册失败 | `suggest_command /liuc tell <玩家> `，聊天框带好私聊命令，打字回车即可回复 |
+| `world`（公共世界频道） | 不改写（没有可预填的私聊对象） |
+
+- 判定在启用时做一次：`presentation.setChatRoomAvailable(chatWorkspace != null)`（ArcMenu 不是热重载集成，换插件要重启）。
+- 手敲 `/liuc chat <玩家>` 但没装 ArcMenu 时提示 `menu.chat-fallback`，直接给出可照抄的 `/liuc tell <玩家> <消息>`，不再只回“聊天菜单不可用”。
+- 单测 `ChatRoomFallbackTest` 覆盖「降级 / 不降级 / world 与其它命令不改写」。
+
