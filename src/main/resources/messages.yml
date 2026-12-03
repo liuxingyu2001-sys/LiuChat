@@ -58,6 +58,7 @@ ignore.success: "&a已更新 &e${player} &a的屏蔽状态。"
 ignore.unchanged: "&7屏蔽状态未发生变化: ${player}"
 ignore.list: "&7已屏蔽: &f${players}"
 item.usage: "&c请点击聊天中的物品展示查看。"
+item.muted: "&c你处于禁言状态，不能展示物品；本条消息已按纯文本发送。"
 
 # 禁言
 mute.permanent: "永久"

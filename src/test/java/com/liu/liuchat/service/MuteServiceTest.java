@@ -156,4 +156,23 @@ class MuteServiceTest {
         assertTrue(service.find("newname").isPresent());
         assertTrue(service.find("uuid-1").isPresent());
     }
+
+    @Test
+    void blocksItemShowOnlyForMutedSendersWithItemTokens() {
+        FakeDatabase db = new FakeDatabase();
+        MuteService service = new MuteService(db);
+        MuteData alice = mute("uuid-alice", "Alice", MuteData.PERMANENT);
+        service.mute(alice);
+
+        // 禁言 + 带物品 token → 禁止展示；不带 token 的纯文本私聊不受影响
+        assertTrue(service.blocksItemShow("uuid-alice", "Alice", true));
+        assertFalse(service.blocksItemShow("uuid-alice", "Alice", false));
+        // 没被禁言的人照常展示
+        assertFalse(service.blocksItemShow("uuid-bob", "Bob", true));
+        // 名字兜底（离线/改名前拿到的 uuid 对不上）同样生效
+        assertTrue(service.blocksItemShow("uuid-unknown", "alice", true));
+
+        service.unmute(alice);
+        assertFalse(service.blocksItemShow("uuid-alice", "Alice", true), "解禁后应立即恢复");
+    }
 }

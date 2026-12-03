@@ -35,11 +35,15 @@ public final class TellService {
     private ChatPresentation presentation;
     private ItemShowcase items;
     private PlayerProfileService profiles;
+    private MuteService mutes;
     public void setPresentation(ChatPresentation presentation, PlayerProfileService profiles, ItemShowcase items) {
         this.presentation = presentation;
         this.profiles = profiles;
         this.items = items;
     }
+
+    /** 禁言检查注入；未注入时私聊不做禁言相关的物品隐藏。 */
+    public void setMuteService(MuteService mutes) { this.mutes = mutes; }
     public void setChatLogService(ChatLogService logs) { this.logs = logs; }
 
     /** 沉浸聊天用的短期私聊记录；未启用 ArcMenu 菜单时保持为 null。 */
@@ -70,7 +74,7 @@ public final class TellService {
             messages.send(from, "tell.offline", "${player}", target.getName());
             return;
         }
-        String message = prepareMessage(from, text);
+        String message = hideItemsWhenMuted(from, prepareMessage(from, text));
         String itemData = snapshotItem(from, message);
         if (hasItemToken(message) && itemData.isEmpty()) message = presentation.itemUnavailable(message);
         String itemId = registerItem(from.getName(), from.getUniqueId().toString(), itemData);
@@ -95,7 +99,7 @@ public final class TellService {
             messages.send(sender, "tell.offline", "${player}", targetName);
             return;
         }
-        String message = prepareMessage(sender, text);
+        String message = hideItemsWhenMuted(sender, prepareMessage(sender, text));
         String itemData = snapshotItem(sender, message);
         if (hasItemToken(message) && itemData.isEmpty()) message = presentation.itemUnavailable(message);
         String msgId = UUID.randomUUID().toString();
@@ -211,6 +215,22 @@ public final class TellService {
     private String snapshotItem(Player sender, String message) {
         return hasItemToken(message) && items != null
                 ? items.encode(sender, presentation.parseItems(message), presentation.itemMaxCount()).data() : "";
+    }
+
+    /**
+     * 禁言期间不允许在私聊里展示物品：把 {@code [i]} 这类 token 换成纯文本占位，并提示发送者。
+     *
+     * <p>公屏聊天在 {@code ChatListener} 就被整条拦下了，私聊是唯一「禁言了还能发文本」的通道，
+     * 不处理的话被禁言的人仍能用物品快照刷屏。纯文本私聊不受影响（禁言只管物品展示）。</p>
+     */
+    private String hideItemsWhenMuted(Player sender, String message) {
+        if (mutes == null || presentation == null || sender == null || message == null) return message;
+        if (!mutes.blocksItemShow(sender.getUniqueId().toString(), sender.getName(),
+                presentation.hasItemToken(message))) {
+            return message;
+        }
+        messages.send(sender, "item.muted");
+        return presentation.itemUnavailable(message);
     }
 
     private String registerItem(String owner, String uuid, String data) {

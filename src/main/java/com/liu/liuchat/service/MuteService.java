@@ -133,6 +133,16 @@ public final class MuteService {
         return check(nameOrUuid, nameOrUuid);
     }
 
+    /**
+     * 禁言期间是否要禁掉物品展示：发送者被禁言且消息里带物品 token 时返回 {@code true}。
+     *
+     * <p>公屏聊天本身已经被 {@link #check} 整条拦下，这里给「文本还能发」的通道用
+     * （私聊、物品公告 API），让被禁言的人不能借 {@code [i]} 的物品快照绕过禁言刷屏。</p>
+     */
+    public boolean blocksItemShow(String uuid, String name, boolean messageHasItem) {
+        return messageHasItem && check(uuid, name).isPresent();
+    }
+
     /** 禁言列表里的所有玩家名（unmute tab 补全用） */
     public List<String> mutedNames() {
         return cache.values().stream()

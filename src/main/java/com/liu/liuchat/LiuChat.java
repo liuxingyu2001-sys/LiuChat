@@ -195,6 +195,7 @@ public final class LiuChat extends JavaPlugin {
             return names;
         });
         TellService tellService = new TellService(this, messageManager, crossServer);
+        tellService.setMuteService(muteService);
         crossServer.setTellService(tellService);
         crossServer.setMuteService(muteService);
         IgnoreService ignores = new IgnoreService(database);
@@ -486,6 +487,12 @@ public final class LiuChat extends JavaPlugin {
                 return;
             }
             throw new IllegalStateException("Announcements must be sent on the server thread");
+        }
+        // 禁言期间同样不能公屏展示物品（与聊天里的 [i] 一致），避免借公告 API 绕过禁言
+        if (muteService != null
+                && muteService.blocksItemShow(sender.getUniqueId().toString(), sender.getName(), true)) {
+            messageManager.send(sender, "item.muted");
+            return;
         }
         String snapshot = items.snapshot(item);
         if (snapshot.isEmpty()) throw new IllegalArgumentException("Announcement item exceeds snapshot size limit");
