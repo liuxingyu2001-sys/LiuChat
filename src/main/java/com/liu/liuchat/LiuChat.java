@@ -21,9 +21,6 @@ import com.liu.liuchat.config.ConfigManager;
 import com.liu.liuchat.config.MessageManager;
 import com.liu.liuchat.hook.PapiHook;
 import com.liu.liuchat.hook.DialogMenuBridge;
-import com.liu.liuchat.hook.ArcMenuBridge;
-import com.liu.liuchat.hook.ChatWorkspace;
-import com.liu.liuchat.hook.LiuChatWorkspaceDeps;
 import com.liu.liuchat.listener.ChatListener;
 import com.liu.liuchat.listener.CommandAliasListener;
 import com.liu.liuchat.listener.NpcAssistantBridge;
@@ -97,11 +94,6 @@ public final class LiuChat extends JavaPlugin {
     private java.nio.file.Path skillsRoot;
     /** QQ 官方机器人 WebSocket 桥接（qq.yml 未启用时为 null 或未连接） */
     private com.liu.liuchat.hook.qq.QqBotHook qqBot;
-    /** ArcMenu 聊天菜单（软依赖）；未安装或 API 过旧时为 null */
-    private ChatWorkspace chatWorkspace;
-    /** 沉浸聊天的内存流水与房间状态（重启清空） */
-    private com.liu.liuchat.service.ChatHistory chatHistory;
-    private com.liu.liuchat.service.ChatRooms chatRooms;
 
     public java.nio.file.Path getSkillsRoot() {
         return skillsRoot == null ? getConfigRoot().toPath().resolve("skills") : skillsRoot;
@@ -130,14 +122,6 @@ public final class LiuChat extends JavaPlugin {
         // QQ 机器人：只改格式/目标不断线，凭证或网关变化才重建 WebSocket
         if (qqBot != null) qqBot.reload();
         reminders.reload();
-        // 内置 ArcMenu 菜单可以从 plugins/LiuChat/arcmenu/liuchat-chat.yml 覆盖，reload 时一并重建
-        if (chatWorkspace != null) {
-            try {
-                chatWorkspace.reload();
-            } catch (Throwable t) {
-                getLogger().log(java.util.logging.Level.WARNING, "ArcMenu 聊天菜单重建失败", t);
-            }
-        }
         sharedConfig.watch(configManager.autoReloadConfig(), this::reloadChatConfiguration);
     }
 
@@ -173,11 +157,7 @@ public final class LiuChat extends JavaPlugin {
         items = new ItemShowcase(this);
         ChatPresentation presentation = new ChatPresentation(this, configManager, items);
         items.setSpaceSettings(presentation);
-        // 沉浸聊天的内存流水：公共频道 + 私聊，菜单按 %liuchat_room_N% 读取
-        chatHistory = new com.liu.liuchat.service.ChatHistory();
-        chatRooms = new com.liu.liuchat.service.ChatRooms(chatHistory);
         chatService = new ChatService(this, configManager, presentation, items);
-        chatService.setChatHistory(chatHistory);
         channels = new com.liu.liuchat.service.ChannelService(this);
         chatService.setChannels(channels);
         getServer().getServicesManager().register(com.liu.liuchat.api.ChannelApi.class, channels, this,
@@ -202,7 +182,6 @@ public final class LiuChat extends JavaPlugin {
         PlayerProfileService profiles = new PlayerProfileService(database);
         chatService.setPlayerProfileService(profiles);
         tellService.setPresentation(presentation, profiles, items);
-        tellService.setChatHistory(chatHistory);
         chatService.setIgnoreService(ignores);
         tellService.setIgnoreService(ignores);
         tellService.setConfig(configManager);
@@ -290,11 +269,7 @@ public final class LiuChat extends JavaPlugin {
         router.register(nick);
         router.register(chatColor);
         router.register(dialog);
-        MenuCommand menuCommand = new MenuCommand(this, messageManager);
-        router.register(menuCommand);
-        com.liu.liuchat.command.ChatRoomCommand chatRoom =
-                new com.liu.liuchat.command.ChatRoomCommand(this, messageManager);
-        router.register(chatRoom);
+        router.register(new MenuCommand(this, messageManager));
         TellCommand tell = new TellCommand(this, messageManager, tellService, configManager, crossServer);
         router.register(tell);
         ChatCommand reply = new ReplyCommand(messageManager, tellService, tell);
@@ -350,26 +325,6 @@ public final class LiuChat extends JavaPlugin {
             getLogger().log(java.util.logging.Level.WARNING, "QQ 机器人初始化失败，本次启动跳过", e);
         }
 
-        // 6. ArcMenu 聊天菜单（软依赖；未安装或 API 版本过旧时跳过，不影响聊天本体）
-        String arcMenuReason = ArcMenuBridge.unavailableReason();
-        if (arcMenuReason == null) {
-            try {
-                chatWorkspace = ArcMenuBridge.register(this, new LiuChatWorkspaceDeps(
-                        muteService, profiles, ignores, tellService, database, chatListener, messageManager,
-                        chatRooms));
-                menuCommand.setWorkspace(chatWorkspace);
-                chatRoom.setWorkspace(chatWorkspace);
-            } catch (Throwable t) {
-                chatWorkspace = null;
-                getLogger().log(java.util.logging.Level.WARNING, "ArcMenu 聊天菜单注册失败", t);
-            }
-        } else {
-            getLogger().info("未启用 ArcMenu 聊天菜单：" + arcMenuReason);
-        }
-        // 没有聊天房间时，聊天格式里的 click: '/liuc chat <玩家>' 降级为预填 /liuc tell <玩家>，
-        // 否则玩家点名字只会收到一句“聊天菜单不可用”。
-        presentation.setChatRoomAvailable(chatWorkspace != null);
-
         // 6. 定时与数据库对账（跨服共享禁言的同步入口）
         int syncInterval = configManager.syncInterval();
         if (syncInterval > 0 && database.isReady()) {
@@ -379,7 +334,7 @@ public final class LiuChat extends JavaPlugin {
 
         // 7. PlaceholderAPI 挂钩（没装则自动跳过）
         PapiHook.init(this, configManager, muteService, profiles, ignores, tellService,
-                database, chatListener, chatRooms);
+                database, chatListener);
         // 8. DialogMenu 软依赖：内置菜单只在缺失时写入，未安装则静默跳过
         DialogMenuBridge.install(this);
         reminders = new com.liu.liuchat.service.ReminderService(this, configManager);
@@ -512,14 +467,6 @@ public final class LiuChat extends JavaPlugin {
         if (playerDirectory != null) playerDirectory.close();
         if (channels != null) channels.close();
         getServer().getServicesManager().unregisterAll(this);
-        if (chatWorkspace != null) {
-            try {
-                chatWorkspace.close();
-            } catch (RuntimeException e) {
-                getLogger().log(java.util.logging.Level.FINE, "注销 ArcMenu 工作区失败", e);
-            }
-            chatWorkspace = null;
-        }
         if (chatService != null) chatService.closeHornDisplay();
         if (reminders != null) reminders.close();
         if (sharedConfig != null) sharedConfig.close();

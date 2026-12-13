@@ -30,13 +30,6 @@ public final class PapiHook {
     public static void init(JavaPlugin plugin, ConfigManager config, MuteService muteService,
                             PlayerProfileService profiles, IgnoreService ignores,
                             TellService tellService, Database database, ChatListener chatListener) {
-        init(plugin, config, muteService, profiles, ignores, tellService, database, chatListener, null);
-    }
-
-    public static void init(JavaPlugin plugin, ConfigManager config, MuteService muteService,
-                            PlayerProfileService profiles, IgnoreService ignores,
-                            TellService tellService, Database database, ChatListener chatListener,
-                            com.liu.liuchat.service.ChatRooms rooms) {
         registered = Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null;
         if (!registered) {
             return;
@@ -45,7 +38,6 @@ public final class PapiHook {
             LiuChatExpansion expansion = new LiuChatExpansion(config, muteService, profiles, ignores, tellService,
                     database, chatListener, plugin);
             if (plugin instanceof com.liu.liuchat.LiuChat chat) expansion.setChannels(chat.getChannelApi());
-            expansion.setRooms(rooms);
             expansion.register();
         } catch (Throwable t) {
             plugin.getLogger().log(Level.WARNING, "PlaceholderAPI 挂载失败", t);

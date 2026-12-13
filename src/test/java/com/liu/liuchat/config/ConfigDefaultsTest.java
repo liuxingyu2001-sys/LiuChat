@@ -168,14 +168,18 @@ class ConfigDefaultsTest {
         try (var input = getClass().getResourceAsStream("/chat.yml")) {
             var defaults = YamlConfiguration.loadConfiguration(
                     new java.io.InputStreamReader(java.util.Objects.requireNonNull(input), java.nio.charset.StandardCharsets.UTF_8));
-            assertEquals("/liuc chat ${target}", defaults.getString("private.to.format.player.click"));
-            assertEquals("/liuc chat ${player}", defaults.getString("private.from.format.player.click"));
+            assertEquals("/liuc tell ${target} ", defaults.getString("private.to.format.player.clickSuggest"));
+            assertEquals("/liuc tell ${player} ", defaults.getString("private.from.format.player.clickSuggest"));
+            assertEquals("/liuc tell ${target} ", defaults.getString("private.to.format.msg.clickSuggest"));
+            assertEquals("/liuc tell ${player} ", defaults.getString("private.from.format.msg.clickSuggest"));
+            assertEquals("/liuc tell ${player} ", defaults.getString("chat.default.format.msg.clickSuggest"));
+            assertEquals("/tpa ${player}", defaults.getString("chat.default.format.player.click"));
             assertEquals("&f${message}", defaults.getString("private.from.format.msg.text"));
             YamlConfiguration local = new YamlConfiguration();
             local.set("private.from.format.player.click", "/reply ${player} ");
             assertTrue(ConfigDefaults.merge(local, defaults));
             assertEquals("/reply ${player} ", local.getString("private.from.format.player.click"));
-            assertEquals("/liuc chat ${target}", local.getString("private.to.format.player.click"));
+            assertEquals("/liuc tell ${target} ", local.getString("private.to.format.player.clickSuggest"));
         }
     }
 }

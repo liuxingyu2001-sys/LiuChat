@@ -2,6 +2,7 @@ package com.liu.liuchat.config;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,7 +47,9 @@ class MessageManagerTest {
             var plugin = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
                     new java.io.InputStreamReader(java.util.Objects.requireNonNull(input),
                             java.nio.charset.StandardCharsets.UTF_8));
-            assertTrue(plugin.getBoolean("permissions.liuchat.moderation.blocked-notice.default"));
+            // 拦截自提示默认只给 OP（default: op），普通玩家不再收到
+            assertEquals("op", plugin.getString("permissions.liuchat.moderation.blocked-notice.default"));
+            assertFalse(plugin.getBoolean("permissions.liuchat.moderation.blocked-notice.default"));
         }
     }
 }

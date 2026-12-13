@@ -20,8 +20,7 @@
 /liuc audit <1-24>                 审查最近 N 小时聊天  权限: liuchat.audit
 /liuc dialog ai                    AI 聊天助手 Dialog
 /liuc dialog chatcolor              聊天颜色与渐变 Dialog
-/liuc menu [页面]                   打开聊天菜单界面（DialogMenu，或 ArcMenu 聊天菜单）
-/liuc chat [玩家|world]             打开 ArcMenu 沉浸聊天房间（未装 ArcMenu 时，聊天里点名字会自动预填 `/liuc tell <玩家>`）
+/liuc menu [页面]                   打开 DialogMenu 聊天菜单（chat、help）
 /friend（别名 /好友）              打开好友界面（列表/请求/添加）  权限: liuchat.friend
 /friend tp <好友名>                 直接传送到好友身边（同服落地/跨服走 HuskHomes）  权限: liuchat.friend + liuchat.friend.teleport
 /mail（别名 /邮件）                打开邮箱界面（阅读/领取/写邮件）  权限: liuchat.mail / liuchat.mail.attach
@@ -33,12 +32,9 @@
 
 权限配置见 [频道与外部 API](channels.md)：`/liuc channel [list|join|leave|send|频道]` 管理本服频道与当前发言频道。
 
-`/liuc menu` 依次尝试两个界面：
+`/liuc menu [页面]` 打开 DialogMenu 内置菜单 `liuchat`，可用 Tab 补全页面 `chat`、`help`。未安装 DialogMenu 时提示 `menu.unavailable`。首次启用、执行 `/liuc reload` 或打开菜单时，LiuChat 仅在 `plugins/DialogMenu/menus/liuchat.yml` 缺失时复制内置菜单，不覆盖已有修改。按钮执行的命令仍由 LiuChat 校验权限。
 
-1. **DialogMenu**：内置菜单 `liuchat` —— 首次启用（或 `/liuc reload`、再次执行本命令）时把 `dialogmenu/liuchat.yml` 复制到 `plugins/DialogMenu/menus/liuchat.yml`，**只在缺失时写入，不覆盖你改过的菜单**；按钮只是执行本表中的命令，权限仍由 LiuChat 校验，tab 补全可选页 ID（`chat`、`help`）。
-2. **ArcMenu 聊天菜单**：未装 DialogMenu 且装了 ArcMenu 4.0.x 时，打开 LiuChat 注册的菜单 `liuchat:chat`（四页：状态 / 屏蔽 / 最近 / 说明，另有 `liuchat:chat-ignored`、`liuchat:chat-recent`、`liuchat:chat-info`）。页面参数支持 `status|ignored|recent|info`；ArcMenu 菜单里也可以用 `open: liuchat:chat` 跳到聊天入口。
-
-两者都没有时提示 `menu.unavailable`。
+`/liuc tell <玩家> <消息>` 与 `/tell` 一样用于私聊。默认点击公屏正文、私聊正文或私聊对方名字会预填 `/liuc tell 玩家 `（末尾有空格），输入消息后按回车发送。点击公屏名字仍执行 `/tpa 玩家`。详见[点击私聊](configuration.md#点击私聊)。
 
 控制台 / 命令方块可直接执行 `/msg`、`/tell` 与 `/horn`：私聊显示名取自 `config.yml` 的 `console.name`（固定全零 UUID 标识来源），目标在本服直接投递、否则跨服投递；喇叭不需要余额、不受禁言限制。
 

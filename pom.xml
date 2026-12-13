@@ -23,7 +23,7 @@
   </properties>
 
   <repositories>
-    <!-- 本地 file 仓库：LiuLib、ArcMenu-api、SoulSpace-api 都不发布到公共仓库，
+    <!-- 本地 file 仓库：LiuLib、SoulSpace-api 都不发布到公共仓库，
          jar 随仓库一起提交在 libs/repo（CI 才能解析；改版本时同步 vendor 对应 artifact） -->
     <repository>
       <id>liuchat-local</id>
@@ -78,21 +78,6 @@
       <artifactId>sparrow-ui</artifactId>
       <version>beta.38</version>
       <scope>compile</scope>
-    </dependency>
-    <!-- 可选接入：ArcMenu 聊天菜单（api jar 从 ArcMenu 4.0.5 提取后随仓库提交在 libs/repo）；
-         运行期未安装 ArcMenu 或缺少 REGISTERED_MENUS 能力则不注册 -->
-    <dependency>
-      <groupId>com.fentai</groupId>
-      <artifactId>arcmenu-api</artifactId>
-      <version>4.0.5</version>
-      <scope>provided</scope>
-    </dependency>
-    <!-- arcmenu-api 是 Kotlin 编译的，仅编译期需要；不打进 jar，运行期由 ArcMenu 提供 -->
-    <dependency>
-      <groupId>org.jetbrains.kotlin</groupId>
-      <artifactId>kotlin-stdlib</artifactId>
-      <version>2.4.10</version>
-      <scope>provided</scope>
     </dependency>
     <!-- 可选接入：灵魂空间戒指预览（SoulSpace-api 由本地仓库提供，运行时未安装 SoulSpace 则戒指按普通物品展示） -->
     <dependency>

@@ -3,6 +3,7 @@
 | 功能 | 说明 |
 |---|---|
 | 聊天格式化 | `chat.yml` 的 `chat.default.format` 有序节点支持 hover/click/clickSuggest/url；`private.to.format` 和 `private.from.format` 独立控制私聊；控制台使用 `console-format` |
+| [点击私聊](configuration.md#点击私聊) | 默认点击公屏正文、私聊正文或私聊对方名字，聊天框预填 `/liuc tell 玩家 `（保留末尾空格）；点击公屏名字仍执行 `/tpa 玩家` |
 | 物品与头像 | `[i]` 主手物品快照，悬浮显示原生数据组件（item_name、Lore、附魔），点击查看只读 GUI；**一条消息可展示多件**：`[i1]`..`[i9]` 快捷栏左起第 1..9 格、`[i1234]` 紧凑写法（一格一个数字、重复去重）、`[i1-9]` 连续区间（含降序 `[i9-1]`）、`[盔甲]`（`[armor]`）头胸腿脚 4 件、`[副手]`（`[offhand]`）1 件，全部不区分大小写，每个 chip 各自悬浮与各自点击预览；空槽自动跳过，`item.max-count`（默认 14）与快照预算超出时从尾部丢弃并只提示发送者；`item.separator` 控制相邻展示的分隔，`item.multi-content` 是 2 件以上时的紧凑样式（单件仍用 `item.content`）；`[i0]`、`[i10]` 等不识别的写法原样当文字；**潜影盒点击查看盒内物品预览**（27 格只读，含染色潜影盒）；**原版收纳袋点击查看袋内快照**（含染色收纳袋，超出一页时翻页，只读）；`${head}` 显示 UUID 头像。CE 物品名支持 zh_cn 资源包翻译键，CE 聊天表情保留其配置的图片与悬浮提示 |
 | 灵魂空间戒指预览 | 安装 SoulSpace 后，`[i]` 展示戒指可点击打开展示者空间的**只读预览**（54 格分页翻阅、无限堆叠标注真实数量、拿不走）；**按数量排序**（默认从多到少，界面按钮可切换从少到多/空间原顺序，`item.soulspace.sort` 配置默认值）；需 `liuchat.soulspace.preview` 权限，无权限点击仍是普通物品预览；每台服务器每条目仅首次点击读一次数据（本服在线零 IO），共用 MySQL 的多服跨服可预览 |
 | 公屏 AI 聊天 | AI 像真实玩家一样参与公共聊天：公屏点名（@AI 或提到它的名字）、配置的关键词命中时回复；`ai.chat.keyword-trigger.enable` 可单独关闭关键词触发，`mention-player` 控制关键词回复是否先 `@` 发言玩家；可配置有人发言时随机插话，或定时主动发言（需本服有玩家在线）；**固定聊天格式**（`ai.chat.format` 支持 `${player}`、`${message}` 和 `${head}` 头像；`ai.chat.head-uuid` 可指定皮肤；支持 `&` 色码与 MiniMessage 混写如 `<gradient:..>`；假人拿不到玩家/其他插件的占位符输出，不解析其他变量；跨服回复携带发送服的格式与头像设置；`/liuc ignore` 屏蔽、聊天日志都生效）；需开 `ai.assistant.enable` 与 `ai.chat.enable` |
@@ -10,7 +11,7 @@
 | **全服喇叭** | `/horn` 或 `/lb`，支持聊天、Title、ActionBar、BossBar 与音效；禁言或超长喊话不扣余额，跨服模式会预检代理包长度；**控制台可直接使用**（无需余额与禁言检查） |
 | 快捷触发 | `shortcut.yml` 正则替换，支持 hover、点击命令/建议/复制/URL |
 | 屏蔽与资料 | `/liuc ignore`、`unignore`、`ignorelist`、`nick`；MySQL 共享持久化 |
-| 扩展 | PAPI（含 CustomNameplates 的 PAPI 占位符）、Paper Dialog 可配置布局、聊天菜单界面（`/liuc menu`：DialogMenu 内置菜单，或 ArcMenu 聊天菜单 `liuchat:chat`（状态/屏蔽/最近/说明四页），未安装则自动降级）、独立开关的 AI 聊天审核与私聊助手（共享/按玩家记忆可切，答案缓存、输出上限）、每日聊天日志 |
+| 扩展 | PAPI（含 CustomNameplates 的 PAPI 占位符）、Paper Dialog 可配置布局、DialogMenu 聊天菜单（`/liuc menu`，未安装时提示菜单不可用）、独立开关的 AI 聊天审核与私聊助手（共享/按玩家记忆可切，答案缓存、输出上限）、每日聊天日志 |
 | **跨服聊天** | 两种传输：proxy（默认，经代理转发到其他子服）/ redis（`cross-server.transport: redis`，Redis pub/sub 直连，空服也能收发、不依赖在线玩家载体，发布失败自动回落代理）；收端按自己的 format 渲染、`${server}` 显示发送端子服；无代理/单服开着无副作用 |
 | **QQ 官方机器人** | `qq.yml` 配置 AppID/AppSecret 后通过官方 WebSocket 网关双向桥接：群聊 @机器人 / 私聊 / 频道 @ / 频道私信进游戏，本服公屏可按目标发到 QQ；token 自动刷新、心跳、断线退避、op 7 resume、op 9 重新鉴权；优先在 5 分钟窗口内被动回复，超出才尝试主动消息；QQ 正文不能注入颜色/占位符，不执行命令 |
 | **好友系统** | **Sparrow UI 窗口 + 铁砧输入**：主界面直接展示好友（头像/在线/离线好友的最近在线时间/成为好友时间），左键直接传送（同服落地、跨服经 HuskHomes）、右键写邮件、Shift+右键删除；请求/已发送分页，接受/拒绝/撤回、在线玩家选择器/铁砧输入添加；双向关系 + 单向请求（过期/上限）、在线状态、上线通知（跨服 last_seen 去重，重复上线有冷却）；SQLite/MySQL 持久化；聊天通知可点击打开界面；`FriendApi` + 事件 |

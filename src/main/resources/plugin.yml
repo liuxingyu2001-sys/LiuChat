@@ -13,7 +13,6 @@ softdepend:
   - CraftEngine
   - CustomNameplates
   - DialogMenu
-  - ArcMenu
   - Citizens
   - CMI
   - SoulSpace
@@ -104,7 +103,7 @@ permissions:
     default: op
   liuchat.moderation.blocked-notice:
     description: 自己的聊天或私聊被本地规则拦截时接收提示
-    default: true
+    default: op
   liuchat.ask:
     description: 使用 AI 聊天助手
     default: false

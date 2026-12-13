@@ -12,13 +12,13 @@ Paper / Leaf / Folia 1.21+ 聊天插件（Java 21）。好友/邮件界面内置
 - **存储**：SQLite（单服）/ MySQL（跨服共享），驱动经 plugin.yml `libraries` 由 Paper 自动下载；数据库层与 Redis 协议保持 LiuChat 自有实现，升级 LiuLib 不会改变已有表结构
 - **跨服**：BungeeCord plugin messaging（BungeeCord / Velocity 均原生支持，当前协议 10）；可选 `cross-server.transport: redis` 改走 Redis pub/sub（手写 RESP 零依赖，空服可收发，失败自动回落代理）
 - **必装依赖**：LiuLib 1.0.5+
-- **可选依赖**：PlaceholderAPI、CustomNameplates、CraftEngine、SoulSpace、Citizens、DialogMenu、ArcMenu 4.0.x；未安装时基础聊天可用
+- **可选依赖**：PlaceholderAPI、CustomNameplates、CraftEngine、SoulSpace、Citizens、DialogMenu；未安装时基础聊天可用
 
 ## 功能一览
 
-聊天格式化（hover/click 节点）、物品与头像快照（`[i]` 与多件展示 `[i12]`/`[i1-9]`/`[盔甲]`/`[副手]`、潜影盒/收纳袋预览）、灵魂空间戒指只读预览、公屏 AI 聊天、@ 提及、全服喇叭（控制台可用）、快捷触发、屏蔽与昵称、跨服聊天与跨服私聊（回执式送达确认，控制台可用）、定向私密投递 API、禁言与 MySQL 跨服共享禁言、聊天冷却、重复检测、颜色权限、PAPI 变量（含菜单用的屏蔽数/最近私聊/喇叭余额/冷却）、AI 聊天审核与多助手问答、每日聊天日志、聊天菜单界面（`/liuc menu`：DialogMenu 内置菜单，或 ArcMenu 聊天菜单 `liuchat:chat`，均为软依赖）、QQ 官方机器人 WebSocket 双向聊天桥接（群聊/私聊/频道，断线重连与被动回复）、好友系统与离线邮件系统（Sparrow UI 主界面直接展示好友与离线好友最近在线时间、好友左键直接传送（也可 `/friend tp <好友名>`，跨服经 HuskHomes）、发件箱/回复/阅读时间/撤回/独立删除、铁砧输入、物品附件、跨服共享与公开 API/事件）。
+聊天格式化（hover/click 节点）、物品与头像快照（`[i]` 与多件展示 `[i12]`/`[i1-9]`/`[盔甲]`/`[副手]`、潜影盒/收纳袋预览）、灵魂空间戒指只读预览、公屏 AI 聊天、@ 提及、全服喇叭（控制台可用）、快捷触发、屏蔽与昵称、跨服聊天与跨服私聊（回执式送达确认，控制台可用）、定向私密投递 API、禁言与 MySQL 跨服共享禁言、聊天冷却、重复检测、颜色权限、PAPI 变量（含菜单用的屏蔽数/最近私聊/喇叭余额/冷却）、AI 聊天审核与多助手问答、每日聊天日志、DialogMenu 聊天菜单（`/liuc menu`）、QQ 官方机器人 WebSocket 双向聊天桥接（群聊/私聊/频道，断线重连与被动回复）、好友系统与离线邮件系统（Sparrow UI 主界面直接展示好友与离线好友最近在线时间、好友左键直接传送（也可 `/friend tp <好友名>`，跨服经 HuskHomes）、发件箱/回复/阅读时间/撤回/独立删除、铁砧输入、物品附件、跨服共享与公开 API/事件）。
 
-详见 [docs/features.md](docs/features.md)。
+默认点击公屏正文、私聊正文或私聊对方名字，聊天框会预填 `/liuc tell 玩家 `（末尾有空格），直接输入消息即可。点击公屏名字仍执行 `/tpa 玩家`。详见[点击私聊](docs/configuration.md#点击私聊)和[功能一览](docs/features.md)。
 
 ## 文档
 
@@ -35,7 +35,6 @@ Paper / Leaf / Folia 1.21+ 聊天插件（Java 21）。好友/邮件界面内置
 | [跨服](docs/cross-server.md) | 跨服私聊链路、Velocity 兼容性、部署清单 |
 | [插件 API](docs/api.md) | 公告/私密投递、`FriendApi`、`MailApi` |
 | [架构](docs/architecture.md) | 包结构与关键设计 |
-| [ArcMenu 接入](docs/arcmenu.md) | 4 页聊天菜单的注册/区域/输入框约定、Phase 0 实测结论与限制 |
 | [路线图](docs/roadmap.md) | 开发计划 |
 | [端到端验收](docs/e2e-acceptance.md) | 实际代理、双后端、客户端验收矩阵与发布门禁 |
 
@@ -48,7 +47,7 @@ mvn clean package
 
 CI（`.github/workflows/maven.yml`）在 push / pull request 时以 Java 21 执行 `mvn -B clean verify`（编译、单元测试、打包）。
 
-公共仓库取不到的构建期依赖（LiuLib、ArcMenu-api、SoulSpace-api）已连同 jar/pom 按 Maven 目录结构提交在 `libs/repo`，并在 `pom.xml` 里注册为本地 file 仓库。因此**不需要先手动安装 LiuLib**，干净环境与 CI 直接 `mvn clean package` 就能解析；升级这些依赖的版本时，记得把对应 artifact 一起 vendor 进 `libs/repo`。
+公共仓库取不到的构建期依赖（LiuLib、SoulSpace-api）已连同 jar/pom 按 Maven 目录结构提交在 `libs/repo`，并在 `pom.xml` 里注册为本地 file 仓库。因此**不需要先手动安装 LiuLib**，干净环境与 CI 直接 `mvn clean package` 就能解析；升级这些依赖的版本时，记得把对应 artifact 一起 vendor 进 `libs/repo`。
 
 ## 开源协议
 

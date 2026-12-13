@@ -45,13 +45,6 @@ public final class LiuChatExpansion extends PlaceholderExpansion {
     private com.liu.liuchat.api.ChannelApi channels;
     public void setChannels(com.liu.liuchat.api.ChannelApi channels) { this.channels = channels; }
 
-    /** 沉浸聊天的房间状态；ArcMenu 菜单未启用时为 null。 */
-    private com.liu.liuchat.service.ChatRooms rooms;
-    public void setRooms(com.liu.liuchat.service.ChatRooms rooms) { this.rooms = rooms; }
-
-    /** 菜单里 {@code %liuchat_room_N%} 的行数（与 ArcMenu 房间页的行节点数一致）。 */
-    public static final int ROOM_LINES = 9;
-
     private final ConfigManager config;
     private final MuteService muteService;
     private final PlayerProfileService profiles;
@@ -63,7 +56,7 @@ public final class LiuChatExpansion extends PlaceholderExpansion {
     /** 喇叭余额缓存：uuid -> [到期毫秒, 余额]。 */
     private final Map<String, long[]> hornCache = new ConcurrentHashMap<>();
     private static final long HORN_TTL_MILLIS = 5_000L;
-    /** {@code %liuchat_ignore_N%} 支持的最大下标，与 ArcMenu 内置菜单的 ignore-1..8 对齐。 */
+    /** {@code %liuchat_ignore_N%} 支持的最大下标。 */
     public static final int INDEXED_IGNORE_LIMIT = 8;
 
     public LiuChatExpansion(ConfigManager config, MuteService muteService,
@@ -132,38 +125,12 @@ public final class LiuChatExpansion extends PlaceholderExpansion {
             case "cooldown" -> chatListener == null ? "0"
                     : String.valueOf(chatListener.cooldownLeft(player, System.currentTimeMillis()));
             case "ai" -> String.valueOf(config.aiAssistantEnabled());
-            default -> {
-                String line = roomLine(player, key);
-                yield line != null ? line : indexedIgnore(player, key);
-            }
+            default -> indexedIgnore(player, key);
         };
     }
 
     /**
-     * {@code %liuchat_room_peer%} 与 {@code %liuchat_room_1%}~{@code %liuchat_room_9%}：
-     * 沉浸聊天房间的标题与逐行内容；1 是最上面一行。没有房间或行数不够时返回空串。
-     */
-    private String roomLine(Player player, String key) {
-        if (rooms == null || !key.startsWith("room_")) return null;
-        String rest = key.substring("room_".length());
-        if (rest.equals("peer") || rest.equals("title")) {
-            String label = rooms.label(player.getUniqueId());
-            return label == null || label.isBlank() ? "-" : label;
-        }
-        int index;
-        try {
-            index = Integer.parseInt(rest);
-        } catch (NumberFormatException e) {
-            return null;
-        }
-        if (index < 1 || index > ROOM_LINES) return null;
-        List<String> lines = rooms.lines(player.getUniqueId(), ROOM_LINES, player.getName());
-        return index <= lines.size() ? lines.get(index - 1) : "";
-    }
-
-    /**
      * {@code %liuchat_ignore_1%} ~ {@code %liuchat_ignore_N%}：按屏蔽顺序取第 N 个名字。
-     * ArcMenu 菜单需要「一行一个可点击条目」，而 PAPI 没有列表迭代，所以按固定下标暴露；
      * 空位返回 "-"，与其它变量一致。
      */
     private String indexedIgnore(Player player, String key) {

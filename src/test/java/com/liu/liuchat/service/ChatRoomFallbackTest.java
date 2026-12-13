@@ -1,34 +1,38 @@
 package com.liu.liuchat.service;
 
+import net.md_5.bungee.api.chat.ClickEvent;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/**
- * 没有 ArcMenu 聊天菜单时，聊天消息上「点名字进房间」的点击必须降级成预填私聊命令，
- * 否则玩家点名字只会收到一句“聊天菜单不可用”，等同于点了没反应。
- */
 class ChatRoomFallbackTest {
 
     @Test
-    void fallsBackToPrefilledTellWithoutChatRoom() {
-        assertEquals("/liuc tell Steve ", ChatPresentation.replySuggest("/liuc chat Steve", false));
-        assertEquals("/liuc tell 小明 ", ChatPresentation.replySuggest("/liuchat chat 小明", false));
+    void clicksSuggestRepliesWithoutSending() {
+        for (String click : java.util.List.of("", "/liuc chat Steve", "/liuchat chat Steve")) {
+            var event = ChatPresentation.clickAction(click, click.isEmpty() ? "/liuc tell Steve " : "", "");
+            assertEquals(ClickEvent.Action.SUGGEST_COMMAND, event.getAction());
+            assertEquals("/liuc tell Steve ", event.getValue());
+        }
+        var custom = ChatPresentation.clickAction("/tpa Steve", "/liuc tell Steve ", "");
+        assertEquals(ClickEvent.Action.RUN_COMMAND, custom.getAction());
+        assertEquals("/tpa Steve", custom.getValue());
     }
 
     @Test
-    void keepsOriginalCommandWhenChatRoomAvailable() {
-        assertNull(ChatPresentation.replySuggest("/liuc chat Steve", true));
+    void convertsLegacyPlayerClicks() {
+        assertEquals("/liuc tell Steve ", ChatPresentation.replySuggest("/liuc chat Steve"));
+        assertEquals("/liuc tell 小明 ", ChatPresentation.replySuggest("/liuchat chat 小明"));
     }
 
     @Test
     void doesNotRewriteWorldRoomOrOtherClicks() {
-        assertNull(ChatPresentation.replySuggest("/liuc chat world", false));
-        assertNull(ChatPresentation.replySuggest("/liuc chat", false));
-        assertNull(ChatPresentation.replySuggest("/liuc chat ", false));
-        assertNull(ChatPresentation.replySuggest("/tpa Steve", false));
-        assertNull(ChatPresentation.replySuggest("", false));
-        assertNull(ChatPresentation.replySuggest(null, false));
+        assertNull(ChatPresentation.replySuggest("/liuc chat world"));
+        assertNull(ChatPresentation.replySuggest("/liuc chat"));
+        assertNull(ChatPresentation.replySuggest("/liuc chat "));
+        assertNull(ChatPresentation.replySuggest("/tpa Steve"));
+        assertNull(ChatPresentation.replySuggest(""));
+        assertNull(ChatPresentation.replySuggest(null));
     }
 }

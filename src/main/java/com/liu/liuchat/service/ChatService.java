@@ -34,10 +34,6 @@ public final class ChatService {
 
     public void setChatLogService(ChatLogService logs) { this.logs = logs; }
 
-    /** 沉浸聊天用的短期记录；未启用 ArcMenu 菜单时保持为 null。 */
-    private ChatHistory history;
-
-    public void setChatHistory(ChatHistory history) { this.history = history; }
 
     public ChatService(JavaPlugin plugin, ConfigManager config, ChatPresentation presentation, ItemShowcase items) {
         this.plugin = plugin;
@@ -86,10 +82,6 @@ public final class ChatService {
             if (itemData.isEmpty()) message = presentation.itemUnavailable(message);
         }
         NameplatesChatHook.publish(player, message);
-        if (history != null) {
-            history.record(ChatHistory.publicRoom(), new ChatHistory.Line(
-                    System.currentTimeMillis(), nick, ChatHistory.plain(message), false));
-        }
         deliver(config.server(), player.getUniqueId().toString(), player.getName(),
                 player.getWorld().getName(), player, message, itemData, placeholders, nick);
         return new Dispatch(message, itemData, placeholders, nick);

@@ -1,5 +1,7 @@
 # LiuChat × ArcMenu 接入记录
 
+> **已归档**：本文仅记录旧版实现。当前版本已移除 ArcMenu 接入及 `/liuc chat` 命令。现行用法见 [DialogMenu 菜单](configuration.md#dialogmenu-菜单) 和 [点击私聊](configuration.md#点击私聊)。
+
 - 时间跨度：2026-11-28 23:08 → 2026-11-30 21:20
 - 涉及服务端：`/mc/99`（Leaf 26.2）、`/mc/redstone`（Folia 26.3）
 - 涉及插件：ArcMenu 4.0.3 / 4.0.5、LiuChat 0.9.7 → 0.9.8、LiuLib 1.0.5

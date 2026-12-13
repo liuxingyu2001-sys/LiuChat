@@ -121,34 +121,20 @@ chat-log:
 
 菜单需要 DialogMenu 的配套资源包才能看到完整控件样式；菜单文件可以自由编辑，删掉后会自动重新补一份默认的。相关变量见 [功能一览](features.md) 的 PAPI 变量行。
 
-## ArcMenu 聊天菜单
+## 点击私聊
 
-未装 DialogMenu 时，`/liuc menu [页面]` 会打开 ArcMenu 菜单 `liuchat:chat`。菜单由 LiuChat 启动时
-通过 ArcMenu 的 `REGISTERED_MENUS` API 注册（不往 `plugins/ArcMenu/menus/` 写文件，也不会覆盖服主皮肤），
-共四页：**状态**（昵称、频道、禁言、冷却、喇叭余额、屏蔽数、最近私聊、AI 开关）、**屏蔽列表**
-（最多 8 行，点击条目即取消屏蔽）、**最近联系人**（显示最近私聊对象，可直接回复）、**说明**（命令速查）。
-底部固定四个动作：回复 / 忽略 / 频道 / AI，点击后弹出 ArcMenu 输入框，确认后分别执行
-`/r`、`/ignore`、`/liuc channel`、`/liuc ask`；好友、邮件按钮执行 `/friend`、`/mail`。
-`/liuc menu` 的页面参数支持 `status|ignored|recent|info`（及其中文别名）。
+默认点击公屏消息正文、私聊正文或私聊中的对方名字，聊天框会预填 `/liuc tell 玩家 `。玩家名后留有一个空格，直接输入消息并按回车即可发送。点击公屏名字仍执行 `/tpa 玩家`。
 
-启用条件：**装了 ArcMenu 4.0.x（API 提供 `REGISTERED_MENUS`）**。ArcMenu 4.0.5 起自带
-`folia-supported: true` 且不再依赖 ProtocolLib，因此 Paper / Leaf / Folia 都可用。
-运行期未安装 ArcMenu 时不会加载任何相关类（`ArcMenuBridge` 不含 API 类型引用，实现类延迟加载），
-启动日志会打印未启用的原因。此时聊天里点击玩家名（`chat.yml` 的 `click: '/liuc chat <玩家>'`）
-会自动降级成把 `/liuc tell <玩家> ` 填进聊天框，点一下就能直接打字回复；手敲 `/liuc chat <玩家>`
-则提示可照抄的私聊命令（`menu.chat-fallback`）。
+`chat.yml` 中的默认动作如下。请保留 `clickSuggest` 值在结束引号前的空格。
 
-界面文本全部走 PAPI 变量（`%liuchat_*%`），需要 PlaceholderAPI。首次启用时会把内置菜单写到
-`plugins/LiuChat/arcmenu/liuchat-chat.yml`（**已存在不覆盖**，四页以 `---` 分隔），改颜色/尺寸/文案改这个文件即可，
-改完 `/liuc reload` 会重建菜单；新定义校验不通过时自动回退到上一次可用的定义，不会把菜单弄丢。
-菜单 id 固定为 `liuchat:chat`、`liuchat:chat-ignored`、`liuchat:chat-recent`、`liuchat:chat-info`，
-页面里的 `backend` 区域 id（`tab-*`、`act-*`、`ignore-1..8`）由 LiuChat 接管，改名需同步改代码。
-业务规则不复制：所有动作都调 LiuChat 已有命令，权限、审核、跨服链路保持原样；
-不新增存储，屏蔽/最近联系人来自本服会话状态，切换子服后重新打开菜单即可。
+| 点击位置 | 格式节点 | 默认动作 |
+|---|---|---|
+| 公屏正文 | `chat.default.format.msg` | `clickSuggest: '/liuc tell ${player} '` |
+| 公屏名字 | `chat.default.format.player` | `click: '/tpa ${player}'` |
+| 发出的私聊：对方名字和正文 | `private.to.format` 下的 `player`、`msg` | `clickSuggest: '/liuc tell ${target} '` |
+| 收到的私聊：对方名字和正文 | `private.from.format` 下的 `player`、`msg` | `clickSuggest: '/liuc tell ${player} '` |
 
-编译期依赖 `com.fentai:arcmenu-api`（从 ArcMenu 4.0.5 提取，jar 与 pom 随仓库提交在 `libs/repo`，
-与 SoulSpace-api 同一做法）；升级 ArcMenu 时先核对 `hook/ArcMenuChatMenu.java` 与内置
-`arcmenu/liuchat-chat.yml` 的契约测试（`ArcMenuMenuTest`）。
+旧配置中的 `click: '/liuc chat ${player}'` 或 `click: '/liuc chat ${target}'` 会自动按上述私聊预填方式处理，无需手动修改。此兼容仅针对旧点击配置，`/liuc chat` 已不再是可执行命令。
 
 ## 私聊格式
 
