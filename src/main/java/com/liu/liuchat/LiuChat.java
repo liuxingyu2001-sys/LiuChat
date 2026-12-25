@@ -89,6 +89,7 @@ public final class LiuChat extends JavaPlugin {
     private java.io.File configRoot;
     private com.liu.liuchat.config.SharedConfig sharedConfig;
     private ReloadCommand reloadCommand;
+    private com.liu.liuchat.verify.ChatVerification verification;
 
     private com.liu.liuchat.service.ReminderService reminders;
     private java.nio.file.Path skillsRoot;
@@ -117,6 +118,7 @@ public final class LiuChat extends JavaPlugin {
         }
         if (channels != null) channels.reload();
         reloadCommand.reload();
+        if (verification != null) verification.reload();
         // 跨服密钥与 enable 开关随 reload 生效（原实现要重启，密钥不一致时会静默丢包）
         if (crossServer != null) crossServer.reload();
         // QQ 机器人：只改格式/目标不断线，凭证或网关变化才重建 WebSocket
@@ -151,6 +153,9 @@ public final class LiuChat extends JavaPlugin {
 
         // 2. 存储（sqlite/mysql 按配置选择；失败自动降级为仅内存，不阻塞启用）
         database = DatabaseFactory.create(this, configManager);
+        verification = new com.liu.liuchat.verify.ChatVerification(this, configManager, database);
+        getServer().getPluginManager().registerEvents(verification, this);
+        verification.reload();
         muteService = new MuteService(database);
         muteService.loadAll();
 
@@ -257,7 +262,15 @@ public final class LiuChat extends JavaPlugin {
         ChatCommand unmute = new UnmuteCommand(messageManager, muteService, crossServer);
         router.register(mute);
         router.register(unmute);
-        ChatCommand horn = new HornCommand(messageManager, configManager, chatService, crossServer, muteService, database);
+        router.register(new ChatCommand() {
+            @Override public String name() { return "verify"; }
+            @Override public boolean playerOnly() { return true; }
+            @Override public void execute(org.bukkit.command.CommandSender sender, String[] args) {
+                verification.command((Player) sender, args);
+            }
+        });
+        ChatCommand horn = new HornCommand(messageManager, configManager, chatService, crossServer, muteService, database,
+                verification::permit);
         router.register(horn);
         ChatCommand ignore = new IgnoreCommand("ignore", messageManager, ignores);
         router.register(ignore);
@@ -313,6 +326,7 @@ public final class LiuChat extends JavaPlugin {
                 chatService, crossServer, audit);
         chatListener.setPublicChatAi(publicChatAi);
         chatListener.setChannels(channels);
+        chatListener.setVerification(verification);
         channels.setSender(chatListener::sendChannel);
         getServer().getPluginManager().registerEvents(chatListener, this);
 
@@ -457,6 +471,7 @@ public final class LiuChat extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (verification != null) verification.close();
         if (qqBot != null) {
             qqBot.close();
             qqBot = null;

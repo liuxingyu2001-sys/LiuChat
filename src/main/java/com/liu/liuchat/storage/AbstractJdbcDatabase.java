@@ -83,6 +83,7 @@ abstract class AbstractJdbcDatabase implements Database {
                         + "nick TEXT, color TEXT)");
                 migrateProfileSchema(statement);
                 statement.executeUpdate("CREATE TABLE IF NOT EXISTS horn_balance (owner VARCHAR(36) PRIMARY KEY, credits INT NOT NULL DEFAULT 0)");
+                statement.executeUpdate("CREATE TABLE IF NOT EXISTS chat_verification (uuid VARCHAR(36) PRIMARY KEY)");
                 createSocialSchema(statement);
                 migrateSocialSchema(statement);
             }
@@ -298,6 +299,39 @@ abstract class AbstractJdbcDatabase implements Database {
                 ps.setString(2, name);
                 ps.executeUpdate();
             } catch (Exception e) { fail("删除屏蔽项失败", e); }
+        });
+    }
+
+    @Override
+    public boolean hasChatVerification(String uuid) {
+        if (!ready) return false;
+        return executor.read(() -> {
+            if (!ready) return false;
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "SELECT uuid FROM chat_verification WHERE uuid = ?")) {
+                ps.setString(1, uuid);
+                try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
+            } catch (SQLException e) {
+                fail("读取聊天验证状态失败", e);
+                return false;
+            }
+        });
+    }
+
+    @Override
+    public boolean saveChatVerification(String uuid) {
+        if (!ready) return false;
+        return executor.read(() -> {
+            if (!ready) return false;
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "INSERT INTO chat_verification (uuid) VALUES (?)")) {
+                ps.setString(1, uuid);
+                return ps.executeUpdate() == 1;
+            } catch (SQLException e) {
+                if (e.getErrorCode() == 19 || e.getErrorCode() == 1062) return true;
+                fail("保存聊天验证状态失败", e);
+                return false;
+            }
         });
     }
 

@@ -38,6 +38,20 @@ class SocialSqliteTest {
     }
 
     @Test
+    void chatVerificationIsIdempotentAndPersistsAcrossConnections(@TempDir Path dir) {
+        try (SqliteDatabase first = open(dir); SqliteDatabase second = open(dir)) {
+            assertFalse(second.hasChatVerification("u-a"));
+            assertTrue(first.saveChatVerification("u-a"));
+            assertTrue(second.hasChatVerification("u-a"));
+            assertTrue(second.saveChatVerification("u-a"));
+            assertFalse(first.hasChatVerification("u-b"));
+        }
+        try (SqliteDatabase reopened = open(dir)) {
+            assertTrue(reopened.hasChatVerification("u-a"));
+        }
+    }
+
+    @Test
     void identityFriendAndRequestRoundTrip(@TempDir Path dir) {
         SqliteDatabase db = open(dir);
         try {

@@ -23,15 +23,17 @@ public final class HornCommand implements ChatCommand {
     private final CrossServerService cross;
     private final MuteService mutes;
     private final Database database;
+    private final java.util.function.Predicate<Player> verification;
 
     public HornCommand(MessageManager messages, ConfigManager config, ChatService chat, CrossServerService cross,
-                       MuteService mutes, Database database) {
+                       MuteService mutes, Database database, java.util.function.Predicate<Player> verification) {
         this.messages = messages;
         this.config = config;
         this.chat = chat;
         this.cross = cross;
         this.mutes = mutes;
         this.database = database;
+        this.verification = verification;
     }
 
     @Override public String name() { return "horn"; }
@@ -79,6 +81,7 @@ public final class HornCommand implements ChatCommand {
                     "${reason}", mute.reason() == null ? "" : mute.reason());
             return;
         }
+        if (!verification.test(player)) return;
         if (!database.spendHorn(player.getUniqueId().toString())) {
             messages.send(player, database.hornBalance(player.getUniqueId().toString()) < 0
                     ? "horn.storage" : "horn.empty");

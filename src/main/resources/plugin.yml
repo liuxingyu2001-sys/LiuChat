@@ -74,6 +74,9 @@ commands:
     usage: /mail
 
 permissions:
+  liuchat.verify.bypass:
+    description: 跳过公屏和喇叭图片验证
+    default: op
   liuchat.channel:
     description: 使用频道命令
     default: true

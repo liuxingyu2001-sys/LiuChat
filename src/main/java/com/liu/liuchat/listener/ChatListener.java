@@ -90,6 +90,8 @@ public final class ChatListener implements Listener {
     }
 
     private com.liu.liuchat.service.ChannelService channels;
+    private com.liu.liuchat.verify.ChatVerification verification;
+    public void setVerification(com.liu.liuchat.verify.ChatVerification verification) { this.verification = verification; }
     public void setChannels(com.liu.liuchat.service.ChannelService channels) { this.channels = channels; }
 
     private void processChat(UUID uuid, String text) {
@@ -108,6 +110,8 @@ public final class ChatListener implements Listener {
         var access = channels.access(player, channel);
         if (access != com.liu.liuchat.api.ChannelApi.Result.SENT) return access;
         if (text == null || text.isBlank() || text.length() > 4096) return com.liu.liuchat.api.ChannelApi.Result.CANCELLED;
+        if (channel.isPublic() && verification != null && !verification.permit(player))
+            return com.liu.liuchat.api.ChannelApi.Result.CANCELLED;
         var channelEvent = new com.liu.liuchat.api.event.ChannelMessageEvent(player, channel, text);
         Bukkit.getPluginManager().callEvent(channelEvent);
         if (channelEvent.isCancelled()) return com.liu.liuchat.api.ChannelApi.Result.CANCELLED;

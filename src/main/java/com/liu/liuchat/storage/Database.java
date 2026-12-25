@@ -48,6 +48,10 @@ public interface Database extends AutoCloseable {
     /** Atomically spends one credit. */
     boolean spendHorn(String owner);
 
+    default boolean hasChatVerification(String uuid) { return false; }
+
+    default boolean saveChatVerification(String uuid) { return false; }
+
     // ---------------- 玩家名目录 ----------------
 
     /** 离线按名字查找好友/邮件收件人用的 UUID 目录；写入异步、读取同步。 */

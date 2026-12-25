@@ -134,6 +134,8 @@ public final class ConfigManager {
         return config.getString("ai.assistant.prompt", "你是 Minecraft 服务器聊天助手。简洁回答玩家的问题。不要声称已执行游戏内操作。");
     }
     // ---------------- 聊天本地过滤（共享 config.yml 的 chat-filter） ----------------
+    public boolean chatVerificationEnabled() { return config.getBoolean("chat-verification.enable", false); }
+
     public boolean chatFilterEnabled() { return config.getBoolean("chat-filter.enable", false); }
     public java.util.List<String> chatFilterMatchKeywords() { return config.getStringList("chat-filter.keywords.match"); }
     public java.util.List<java.util.List<String>> chatFilterAllKeywords() {
