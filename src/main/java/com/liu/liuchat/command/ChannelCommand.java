@@ -48,12 +48,22 @@ public final class ChannelCommand implements ChatCommand {
         });
     }
     public List<String> tabComplete(CommandSender sender, String[] args) {
-        if (args.length > 2) return List.of();
+        if (!(sender instanceof Player player) || args.length == 0 || args.length > 2) return List.of();
+        String action = args[0].toLowerCase(Locale.ROOT);
+        if (args.length == 2 && !Set.of("join", "leave", "send").contains(action)) return List.of();
         List<String> choices = new ArrayList<>();
         if (args.length == 1) choices.addAll(List.of("list", "join", "leave", "send"));
-        channels.channels().stream().filter(c -> c.receivePermission().isBlank() || sender.hasPermission(c.receivePermission()))
+        Set<String> subscribed = channels.subscriptions(player.getUniqueId());
+        channels.channels().stream()
+                .filter(c -> c.receivePermission().isBlank() || sender.hasPermission(c.receivePermission()))
+                .filter(c -> c.sendPermission().isBlank() || sender.hasPermission(c.sendPermission()))
+                .filter(c -> args.length < 2 || !action.equals("leave") || subscribed.contains(c.id()))
+                .filter(c -> args.length < 2 || !action.equals("join")
+                        || (c.scope() == com.liu.liuchat.api.ChatChannel.Scope.MEMBERS && !subscribed.contains(c.id())))
+                .filter(c -> args.length < 2 || !action.equals("send")
+                        || c.scope() != com.liu.liuchat.api.ChatChannel.Scope.MEMBERS || subscribed.contains(c.id()))
                 .forEach(c -> choices.add(c.id()));
-        String prefix = args.length == 0 ? "" : args[args.length - 1].toLowerCase(Locale.ROOT);
-        return choices.stream().filter(c -> c.startsWith(prefix)).sorted().toList();
+        String prefix = args[args.length - 1].toLowerCase(Locale.ROOT);
+        return choices.stream().filter(c -> c.startsWith(prefix)).distinct().sorted().toList();
     }
 }

@@ -1,0 +1,346 @@
+schema-version: 1
+id: liuchat-verify
+canvas:
+  width: 320
+  height: 180
+  pixels-per-block: 50
+  distance: 3
+  depth-mode: layered
+  rectangle-sizing: exact
+frontend:
+  panel:
+    type: rectangle
+    width: 188
+    height: 152
+    color: '#17212F'
+  title:
+    type: text
+    content: '&f聊天验证'
+    size: 7
+    offset: {y: 66, z: 2}
+  instruction:
+    type: text
+    content: '&7识别图案 · 左键或右键输入'
+    size: 3.6
+    offset: {y: 55, z: 2}
+  entry:
+    type: text
+    content: '&b{meta:liuchat-verify-mask}'
+    update: -1
+    size: 5.6
+    offset: {y: 14, z: 2}
+  feedback:
+    type: text
+    content: '&e{meta:liuchat-verify-feedback}'
+    update: -1
+    size: 3.2
+    offset: {y: 7, z: 2}
+  pixels-0:
+    type: text
+    font: minecraft:default
+    content: '{0}'
+    size: 5.0
+    offset: {y: 46, z: 2}
+  pixels-1:
+    type: text
+    font: minecraft:default
+    content: '{1}'
+    size: 5.0
+    offset: {y: 41.65, z: 2}
+  pixels-2:
+    type: text
+    font: minecraft:default
+    content: '{2}'
+    size: 5.0
+    offset: {y: 37.3, z: 2}
+  pixels-3:
+    type: text
+    font: minecraft:default
+    content: '{3}'
+    size: 5.0
+    offset: {y: 32.95, z: 2}
+  pixels-4:
+    type: text
+    font: minecraft:default
+    content: '{4}'
+    size: 5.0
+    offset: {y: 28.6, z: 2}
+  pixels-5:
+    type: text
+    font: minecraft:default
+    content: '{5}'
+    size: 5.0
+    offset: {y: 24.25, z: 2}
+  pixels-6:
+    type: text
+    font: minecraft:default
+    content: '{6}'
+    size: 5.0
+    offset: {y: 19.900000000000002, z: 2}
+  key-0-box:
+    type: rectangle
+    width: 42
+    height: 13
+    color: '#2A3D56'
+    offset: {x: -50, y: -5, z: 1}
+  key-0-label:
+    type: text
+    content: '&f{7}'
+    size: 6.4
+    offset: {x: -50, y: -8.25, z: 2}
+  key-1-box:
+    type: rectangle
+    width: 42
+    height: 13
+    color: '#2A3D56'
+    offset: {x: 0, y: -5, z: 1}
+  key-1-label:
+    type: text
+    content: '&f{8}'
+    size: 6.4
+    offset: {x: 0, y: -8.25, z: 2}
+  key-2-box:
+    type: rectangle
+    width: 42
+    height: 13
+    color: '#2A3D56'
+    offset: {x: 50, y: -5, z: 1}
+  key-2-label:
+    type: text
+    content: '&f{9}'
+    size: 6.4
+    offset: {x: 50, y: -8.25, z: 2}
+  key-3-box:
+    type: rectangle
+    width: 42
+    height: 13
+    color: '#2A3D56'
+    offset: {x: -50, y: -21, z: 1}
+  key-3-label:
+    type: text
+    content: '&f{10}'
+    size: 6.4
+    offset: {x: -50, y: -24.25, z: 2}
+  key-4-box:
+    type: rectangle
+    width: 42
+    height: 13
+    color: '#2A3D56'
+    offset: {x: 0, y: -21, z: 1}
+  key-4-label:
+    type: text
+    content: '&f{11}'
+    size: 6.4
+    offset: {x: 0, y: -24.25, z: 2}
+  key-5-box:
+    type: rectangle
+    width: 42
+    height: 13
+    color: '#2A3D56'
+    offset: {x: 50, y: -21, z: 1}
+  key-5-label:
+    type: text
+    content: '&f{12}'
+    size: 6.4
+    offset: {x: 50, y: -24.25, z: 2}
+  key-6-box:
+    type: rectangle
+    width: 42
+    height: 13
+    color: '#2A3D56'
+    offset: {x: -50, y: -37, z: 1}
+  key-6-label:
+    type: text
+    content: '&f{13}'
+    size: 6.4
+    offset: {x: -50, y: -40.25, z: 2}
+  key-7-box:
+    type: rectangle
+    width: 42
+    height: 13
+    color: '#2A3D56'
+    offset: {x: 0, y: -37, z: 1}
+  key-7-label:
+    type: text
+    content: '&f{14}'
+    size: 6.4
+    offset: {x: 0, y: -40.25, z: 2}
+  key-8-box:
+    type: rectangle
+    width: 42
+    height: 13
+    color: '#2A3D56'
+    offset: {x: 50, y: -37, z: 1}
+  key-8-label:
+    type: text
+    content: '&f{15}'
+    size: 6.4
+    offset: {x: 50, y: -40.25, z: 2}
+  key-9-box:
+    type: rectangle
+    width: 42
+    height: 13
+    color: '#2A3D56'
+    offset: {x: -50, y: -53, z: 1}
+  key-9-label:
+    type: text
+    content: '&f{16}'
+    size: 6.4
+    offset: {x: -50, y: -56.25, z: 2}
+  erase-box:
+    type: rectangle
+    width: 42
+    height: 13
+    color: '#4D3F32'
+    offset: {x: 0, y: -53, z: 1}
+  erase-label:
+    type: text
+    content: '&f退格'
+    size: 6.4
+    offset: {x: 0, y: -56.25, z: 2}
+  submit-box:
+    type: rectangle
+    width: 42
+    height: 13
+    color: '#226853'
+    offset: {x: 50, y: -53, z: 1}
+  submit-label:
+    type: text
+    content: '&f确认'
+    size: 6.4
+    offset: {x: 50, y: -56.25, z: 2}
+  refresh-box:
+    type: rectangle
+    width: 58
+    height: 12
+    color: '#314257'
+    offset: {x: -37, y: -68, z: 1}
+  refresh-label:
+    type: text
+    content: '&f换一题'
+    size: 6.4
+    offset: {x: -37, y: -71.25, z: 2}
+  cancel-box:
+    type: rectangle
+    width: 58
+    height: 12
+    color: '#314257'
+    offset: {x: 37, y: -68, z: 1}
+  cancel-label:
+    type: text
+    content: '&f取消'
+    size: 6.4
+    offset: {x: 37, y: -71.25, z: 2}
+backend:
+  key-0:
+    x: -50
+    y: -5
+    width: 42
+    height: 13
+    actions:
+      left: return
+      right: return
+  key-1:
+    x: 0
+    y: -5
+    width: 42
+    height: 13
+    actions:
+      left: return
+      right: return
+  key-2:
+    x: 50
+    y: -5
+    width: 42
+    height: 13
+    actions:
+      left: return
+      right: return
+  key-3:
+    x: -50
+    y: -21
+    width: 42
+    height: 13
+    actions:
+      left: return
+      right: return
+  key-4:
+    x: 0
+    y: -21
+    width: 42
+    height: 13
+    actions:
+      left: return
+      right: return
+  key-5:
+    x: 50
+    y: -21
+    width: 42
+    height: 13
+    actions:
+      left: return
+      right: return
+  key-6:
+    x: -50
+    y: -37
+    width: 42
+    height: 13
+    actions:
+      left: return
+      right: return
+  key-7:
+    x: 0
+    y: -37
+    width: 42
+    height: 13
+    actions:
+      left: return
+      right: return
+  key-8:
+    x: 50
+    y: -37
+    width: 42
+    height: 13
+    actions:
+      left: return
+      right: return
+  key-9:
+    x: -50
+    y: -53
+    width: 42
+    height: 13
+    actions:
+      left: return
+      right: return
+  erase:
+    x: 0
+    y: -53
+    width: 42
+    height: 13
+    actions:
+      left: return
+      right: return
+  submit:
+    x: 50
+    y: -53
+    width: 42
+    height: 13
+    actions:
+      left: return
+      right: return
+  refresh:
+    x: -37
+    y: -68
+    width: 58
+    height: 12
+    actions:
+      left: return
+      right: return
+  cancel:
+    x: 37
+    y: -68
+    width: 58
+    height: 12
+    actions:
+      left: return
+      right: return

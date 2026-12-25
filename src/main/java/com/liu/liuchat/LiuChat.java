@@ -262,13 +262,7 @@ public final class LiuChat extends JavaPlugin {
         ChatCommand unmute = new UnmuteCommand(messageManager, muteService, crossServer);
         router.register(mute);
         router.register(unmute);
-        router.register(new ChatCommand() {
-            @Override public String name() { return "verify"; }
-            @Override public boolean playerOnly() { return true; }
-            @Override public void execute(org.bukkit.command.CommandSender sender, String[] args) {
-                verification.command((Player) sender, args);
-            }
-        });
+        router.register(new com.liu.liuchat.command.VerifyCommand(this, verification, playerDirectory));
         ChatCommand horn = new HornCommand(messageManager, configManager, chatService, crossServer, muteService, database,
                 verification::permit);
         router.register(horn);
@@ -321,7 +315,7 @@ public final class LiuChat extends JavaPlugin {
         if (socialMenu instanceof org.bukkit.event.Listener listener) {
             getServer().getPluginManager().registerEvents(listener, this);
         }
-        getServer().getPluginManager().registerEvents(new CommandAliasListener(configManager), this);
+        getServer().getPluginManager().registerEvents(new CommandAliasListener(this, configManager), this);
         ChatListener chatListener = new ChatListener(this, configManager, messageManager, muteService,
                 chatService, crossServer, audit);
         chatListener.setPublicChatAi(publicChatAi);

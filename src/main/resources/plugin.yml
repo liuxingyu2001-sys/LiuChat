@@ -9,6 +9,7 @@ folia-supported: true
 depend: [LiuLib]
 
 softdepend:
+  - ArcMenu
   - PlaceholderAPI
   - CraftEngine
   - CustomNameplates
@@ -74,6 +75,9 @@ commands:
     usage: /mail
 
 permissions:
+  liuchat.verify.reset:
+    description: 清除玩家的聊天验证状态
+    default: op
   liuchat.verify.bypass:
     description: 跳过公屏和喇叭图片验证
     default: op

@@ -224,3 +224,5 @@ repeat-check:
 # 首次公屏及玩家喇叭验证（原版地图，不需要资源包）。
 chat-verification:
   enable: false
+  arcmenu: true   # ArcMenu Touch/Mouse 数字键盘；不可用时自动回退原版地图
+  arcmenu-pixels-per-block: 50   # 数值越小，面板越大（44–100）；/liuc reload 生效

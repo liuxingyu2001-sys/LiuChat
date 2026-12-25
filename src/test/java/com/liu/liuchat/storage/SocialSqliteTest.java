@@ -45,9 +45,16 @@ class SocialSqliteTest {
             assertTrue(second.hasChatVerification("u-a"));
             assertTrue(second.saveChatVerification("u-a"));
             assertFalse(first.hasChatVerification("u-b"));
+            assertEquals(java.util.Set.of("u-a"), second.loadChatVerifications(List.of("u-a", "u-b")));
         }
-        try (SqliteDatabase reopened = open(dir)) {
+        try (SqliteDatabase reopened = open(dir); SqliteDatabase peer = open(dir)) {
             assertTrue(reopened.hasChatVerification("u-a"));
+            assertTrue(peer.clearChatVerification("u-a"));
+            assertTrue(peer.clearChatVerification("u-a"));
+            assertFalse(reopened.hasChatVerification("u-a"));
+            assertTrue(reopened.loadChatVerifications(List.of("u-a")).isEmpty());
+            assertTrue(reopened.saveChatVerification("u-a"));
+            assertTrue(peer.hasChatVerification("u-a"));
         }
     }
 

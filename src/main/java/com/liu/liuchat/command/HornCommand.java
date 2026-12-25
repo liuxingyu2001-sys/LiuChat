@@ -137,9 +137,14 @@ public final class HornCommand implements ChatCommand {
     }
 
     @Override public List<String> tabComplete(CommandSender sender, String[] args) {
-        if (args.length == 1) return List.of("balance", "give").stream()
-                .filter(v -> v.startsWith(args[0].toLowerCase())).toList();
-        if (args.length == 2 && args[0].equalsIgnoreCase("give")) return onlinePlayers(args[1]);
+        boolean mayGive = sender.hasPermission("liuchat.horn.give");
+        if (args.length == 1) {
+            var options = new java.util.ArrayList<String>();
+            if (sender instanceof Player) options.add("balance");
+            if (mayGive) options.add("give");
+            return options.stream().filter(v -> v.startsWith(args[0].toLowerCase(java.util.Locale.ROOT))).toList();
+        }
+        if (args.length == 2 && mayGive && args[0].equalsIgnoreCase("give")) return onlinePlayers(args[1]);
         return List.of();
     }
 }

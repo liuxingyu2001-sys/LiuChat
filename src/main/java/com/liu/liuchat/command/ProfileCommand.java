@@ -19,6 +19,13 @@ public final class ProfileCommand implements ChatCommand {
     @Override public String name() { return type; }
     @Override public String permission() { return type.equals("nick") ? "liuchat.nick" : "liuchat.chatcolor"; }
     @Override public boolean playerOnly() { return true; }
+    @Override public java.util.List<String> tabComplete(CommandSender sender, String[] args) {
+        if (!type.equals("chatcolor") || args.length != 1) return java.util.List.of();
+        String prefix = args[0].toLowerCase(java.util.Locale.ROOT);
+        return java.util.stream.Stream.concat(java.util.stream.Stream.of("off"),
+                        "0123456789abcdef".chars().mapToObj(c -> "&" + (char) c))
+                .filter(value -> value.startsWith(prefix)).toList();
+    }
     @Override public void execute(CommandSender sender, String[] args) {
         Player player = (Player) sender;
         if (args.length == 0) { messages.send(player, "profile.usage"); return; }

@@ -17,7 +17,33 @@ public final class CommandAliasListener implements Listener {
             "ignore", "ignore", "ignorelist", "ignorelist");
     private final ConfigManager config;
 
-    public CommandAliasListener(ConfigManager config) { this.config = config; }
+    private final org.bukkit.plugin.java.JavaPlugin plugin;
+    public CommandAliasListener(org.bukkit.plugin.java.JavaPlugin plugin, ConfigManager config) {
+        this.plugin = plugin;
+        this.config = config;
+    }
+
+    /** Execution routing and argument suggestions must use the same command when labels conflict. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void complete(org.bukkit.event.server.TabCompleteEvent event) {
+        if (!config.preferOwnCommands() || !(event.getSender() instanceof org.bukkit.entity.Player player)) return;
+        String buffer = event.getBuffer();
+        int end = buffer.indexOf(' ');
+        if (!buffer.startsWith("/") || end < 1) return;
+        String label = buffer.substring(1, end).toLowerCase(Locale.ROOT);
+        String route = ROUTES.get(label);
+        if (route == null) return;
+        var command = plugin.getCommand(route);
+        if (command == null) return;
+        if (!command.testPermissionSilent(player)) {
+            event.setCompletions(java.util.List.of());
+            return;
+        }
+        var completer = command.getTabCompleter();
+        if (completer == null) return;
+        var options = completer.onTabComplete(player, command, label, buffer.substring(end + 1).split(" +", -1));
+        event.setCompletions(options == null ? java.util.List.of() : options);
+    }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onCommand(PlayerCommandPreprocessEvent event) {

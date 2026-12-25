@@ -335,6 +335,51 @@ abstract class AbstractJdbcDatabase implements Database {
         });
     }
 
+    @Override
+    public boolean clearChatVerification(String uuid) {
+        if (!ready) return false;
+        return executor.read(() -> {
+            if (!ready) return false;
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "DELETE FROM chat_verification WHERE uuid = ?")) {
+                ps.setString(1, uuid);
+                ps.executeUpdate();
+                return true; // Idempotent, including a player who has never verified.
+            } catch (SQLException e) {
+                fail("清除聊天验证状态失败", e);
+                return false;
+            }
+        });
+    }
+
+    @Override
+    public java.util.Set<String> loadChatVerifications(java.util.Collection<String> uuids) {
+        if (uuids.isEmpty()) return java.util.Set.of();
+        if (!ready) return null;
+        List<String> ids = List.copyOf(uuids);
+        return executor.read(() -> {
+            if (!ready) return null;
+            java.util.Set<String> verified = new java.util.HashSet<>();
+            try {
+                for (int from = 0; from < ids.size(); from += 100) {
+                    List<String> chunk = ids.subList(from, Math.min(from + 100, ids.size()));
+                    String marks = String.join(",", java.util.Collections.nCopies(chunk.size(), "?"));
+                    try (PreparedStatement ps = connection.prepareStatement(
+                            "SELECT uuid FROM chat_verification WHERE uuid IN (" + marks + ")")) {
+                        for (int i = 0; i < chunk.size(); i++) ps.setString(i + 1, chunk.get(i));
+                        try (ResultSet rs = ps.executeQuery()) {
+                            while (rs.next()) verified.add(rs.getString(1));
+                        }
+                    }
+                }
+                return verified;
+            } catch (SQLException e) {
+                fail("读取跨服聊天验证状态失败", e);
+                return null;
+            }
+        });
+    }
+
     // ---------------- 喇叭 ----------------
 
     @Override

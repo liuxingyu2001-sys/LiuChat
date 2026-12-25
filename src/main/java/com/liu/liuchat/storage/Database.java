@@ -52,6 +52,11 @@ public interface Database extends AutoCloseable {
 
     default boolean saveChatVerification(String uuid) { return false; }
 
+    default boolean clearChatVerification(String uuid) { return false; }
+
+    /** Returns null when storage is unavailable, rather than treating an outage as a reset. */
+    default java.util.Set<String> loadChatVerifications(java.util.Collection<String> uuids) { return null; }
+
     // ---------------- 玩家名目录 ----------------
 
     /** 离线按名字查找好友/邮件收件人用的 UUID 目录；写入异步、读取同步。 */
